@@ -172,11 +172,11 @@ fn visible_labels(labels: &[String]) -> Vec<String> {
     labels
         .iter()
         .filter_map(|label| match label.as_str() {
-            "UNREAD" => Some("Unread".into()),
-            "IMPORTANT" => Some("Important".into()),
-            "STARRED" => Some("Starred".into()),
-            "SENT" => Some("Sent".into()),
-            "DRAFT" => Some("Draft".into()),
+            "UNREAD" => Some(crate::i18n::tr("Unread").into()),
+            "IMPORTANT" => Some(crate::i18n::tr("Important").into()),
+            "STARRED" => Some(crate::i18n::tr("Starred").into()),
+            "SENT" => Some(crate::i18n::tr("Sent").into()),
+            "DRAFT" => Some(crate::i18n::tr("Draft").into()),
             label if label.starts_with("CATEGORY_") || label == "INBOX" => None,
             label if label.chars().all(|ch| ch.is_ascii_uppercase() || ch == '_') => None,
             label if label.starts_with("Label_") => None,
@@ -241,7 +241,7 @@ pub(super) fn render(
         |key: String, text: String| text_selection::plain(selection.clone(), key, text, window, cx);
     let url = gmail_url(view);
     let (subject, status) = match view {
-        View::Read(message) => (message.subject.clone(), "Read".to_owned()),
+        View::Read(message) => (message.subject.clone(), crate::i18n::tr("Read").to_owned()),
         View::Thread { messages, .. } => (
             messages
                 .iter()
@@ -249,15 +249,15 @@ pub(super) fn render(
                 .find(|subject| !subject.is_empty())
                 .unwrap_or_default()
                 .to_owned(),
-            format!(
-                "{} message{}",
-                messages.len(),
-                if messages.len() == 1 { "" } else { "s" }
-            ),
+            if messages.len() == 1 {
+                crate::i18n::tr_fmt("{} message", &[&messages.len().to_string()])
+            } else {
+                crate::i18n::tr_fmt("{} messages", &[&messages.len().to_string()])
+            },
         ),
     };
     let subject = if subject.is_empty() {
-        "(no subject)".to_owned()
+        crate::i18n::tr("(no subject)").to_owned()
     } else {
         subject
     };
@@ -411,13 +411,14 @@ pub(super) fn render(
                     )
                 })
                 .when(hidden > 0, |el| {
-                    el.child(toggle(format!(
-                        "Show {hidden} more line{}",
-                        if hidden == 1 { "" } else { "s" }
-                    )))
+                    el.child(toggle(if hidden == 1 {
+                        crate::i18n::tr_fmt("Show {} more line", &[&hidden.to_string()])
+                    } else {
+                        crate::i18n::tr_fmt("Show {} more lines", &[&hidden.to_string()])
+                    }))
                 })
                 .when(expanded && expandable(view), |el| {
-                    el.child(toggle("Show less".into()))
+                    el.child(toggle(crate::i18n::tr("Show less").into()))
                 })
                 .into_any_element()
         }
@@ -488,10 +489,11 @@ pub(super) fn render(
             if hidden > 0 {
                 rows.push(row(0, &messages[0]));
                 rows.push(
-                    toggle(format!(
-                        "Show {hidden} earlier message{}",
-                        if hidden == 1 { "" } else { "s" }
-                    ))
+                    toggle(if hidden == 1 {
+                        crate::i18n::tr_fmt("Show {} earlier message", &[&hidden.to_string()])
+                    } else {
+                        crate::i18n::tr_fmt("Show {} earlier messages", &[&hidden.to_string()])
+                    })
                     .mx_4()
                     .my_1()
                     .into_any_element(),
@@ -513,7 +515,7 @@ pub(super) fn render(
                 .py_2()
                 .children(rows)
                 .when(expanded && expandable(view), |el| {
-                    el.child(toggle("Show fewer".into()).mt_1().mb_0())
+                    el.child(toggle(crate::i18n::tr("Show fewer").into()).mt_1().mb_0())
                 })
                 .into_any_element()
         }
