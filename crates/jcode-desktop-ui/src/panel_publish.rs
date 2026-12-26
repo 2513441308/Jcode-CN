@@ -76,11 +76,15 @@ impl Panel {
         self.publish_checkout()?;
         let theme = Theme::global();
         let armed = self.publish_armed();
-        let label = if armed { "Confirm publish" } else { "Publish" };
-        let tooltip = if armed {
-            "Click again to commit, push, release, and publish Jcode Desktop"
+        let label = if armed {
+            crate::i18n::tr("Confirm publish")
         } else {
-            "Commit, push, release, and publish Jcode Desktop, tracked in a new panel"
+            crate::i18n::tr("Publish")
+        };
+        let tooltip = if armed {
+            crate::i18n::tr("Click again to commit, push, release, and publish Jcode Desktop")
+        } else {
+            crate::i18n::tr("Commit, push, release, and publish Jcode Desktop, tracked in a new panel")
         };
         let icon_color = if armed { theme.BG } else { theme.TEXT_DIM };
         Some(
@@ -165,22 +169,22 @@ impl Panel {
         let blocked = states.contains(&StageState::Blocked);
         let started = payload.is_some_and(|payload| !payload.todos.is_empty());
         let headline = if done == STAGES.len() {
-            "Published".to_string()
+            crate::i18n::tr("Published").to_string()
         } else if blocked {
-            "Publish blocked".to_string()
+            crate::i18n::tr("Publish blocked").to_string()
         } else if !started {
             if self.is_pending_session() {
-                "Starting session…".to_string()
+                crate::i18n::tr("Starting session…").to_string()
             } else {
-                "Planning release…".to_string()
+                crate::i18n::tr("Planning release…").to_string()
             }
         } else {
             let current = states
                 .iter()
                 .position(|s| *s != StageState::Done)
-                .map(|index| STAGES[index].0)
-                .unwrap_or("Publish");
-            format!("{current}…")
+                .map(|index| crate::i18n::tr(STAGES[index].0))
+                .unwrap_or(crate::i18n::tr("Publish"));
+            crate::i18n::tr_fmt("{}…", &[current])
         };
         let headline_color = if done == STAGES.len() {
             theme.OK
@@ -302,7 +306,7 @@ fn stage_row(
                 } else {
                     theme.TEXT
                 })
-                .child(name),
+                .child(crate::i18n::tr(name)),
         )
         .child(
             div()
@@ -311,7 +315,7 @@ fn stage_row(
                 .truncate()
                 .text_size(px(11.))
                 .text_color(theme.TEXT_FAINT)
-                .child(detail),
+                .child(crate::i18n::tr(detail)),
         )
         .child(
             div()
@@ -320,9 +324,9 @@ fn stage_row(
                 .text_size(px(10.))
                 .text_color(color)
                 .child(match state {
-                    StageState::Done => "done",
-                    StageState::Running => "running",
-                    StageState::Blocked => "blocked",
+                    StageState::Done => crate::i18n::tr("done"),
+                    StageState::Running => crate::i18n::tr("running"),
+                    StageState::Blocked => crate::i18n::tr("blocked"),
                     StageState::Pending => "",
                 }),
         )
