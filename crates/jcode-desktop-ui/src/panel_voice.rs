@@ -930,10 +930,10 @@ impl Panel {
         let phase = self.voice.phase;
         let active = phase != Phase::Idle;
         let label = match phase {
-            Phase::Idle => "Start voice",
-            Phase::Checking => "Cancel microphone connection",
-            Phase::Recording => "Stop voice",
-            Phase::Transcribing | Phase::Routing => "Cancel voice request",
+            Phase::Idle => crate::i18n::tr("Start voice"),
+            Phase::Checking => crate::i18n::tr("Cancel microphone connection"),
+            Phase::Recording => crate::i18n::tr("Stop voice"),
+            Phase::Transcribing | Phase::Routing => crate::i18n::tr("Cancel voice request"),
         };
         let tooltip_status = voice_tooltip(label, &self.status_line());
         let icon_color = if active { theme.BG } else { theme.TEXT_DIM };
