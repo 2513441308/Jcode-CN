@@ -79,10 +79,10 @@ impl Worker {
         ids: crate::image_cache::ImageIds,
     ) -> Result<(Self, async_channel::Receiver<Update>), String> {
         if source.len() > MAX_SOURCE {
-            return Err("Preview exceeds the 256 KiB limit.".into());
+            return Err(crate::i18n::tr("Preview exceeds the 256 KiB limit.").into());
         }
         if !cfg!(target_os = "linux") {
-            return Err("Interactive HTML previews currently require Linux with WebKitGTK 6.0 or 4.1. Source is still available.".into());
+            return Err(crate::i18n::tr("Interactive HTML previews currently require Linux with WebKitGTK 6.0 or 4.1. Source is still available.").into());
         }
         if ACTIVE
             .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |n| {
@@ -91,7 +91,7 @@ impl Worker {
             .is_err()
         {
             return Err(
-                "Three previews are already active. Pause another preview, then retry.".into(),
+                crate::i18n::tr("Three previews are already active. Pause another preview, then retry.").into(),
             );
         }
         let slot = Slot;
@@ -163,7 +163,7 @@ fn run_worker(
                 Ok(0) | Err(_) => break,
                 Ok(_) if line.len() as u64 > MAX_HEADER => {
                     let _ = updates
-                        .force_send(Update::Error("Preview output exceeded its limit.".into()));
+                        .force_send(Update::Error(crate::i18n::tr("Preview output exceeded its limit.").into()));
                     break;
                 }
                 _ => {}
@@ -175,7 +175,7 @@ fn run_worker(
                 Some("frame") => {
                     let Ok(frame) = read_frame(&mut reader, &value) else {
                         let _ = updates.force_send(Update::Error(
-                            "Invalid or incomplete preview frame.".into(),
+                            crate::i18n::tr("Invalid or incomplete preview frame.").into(),
                         ));
                         break;
                     };
@@ -185,7 +185,7 @@ fn run_worker(
                 Some("error") => Update::Error(
                     value["message"]
                         .as_str()
-                        .unwrap_or("Preview failed")
+                        .unwrap_or(crate::i18n::tr("Preview failed"))
                         .to_owned(),
                 ),
                 _ => continue,

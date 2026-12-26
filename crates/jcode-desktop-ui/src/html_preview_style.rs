@@ -51,7 +51,7 @@ pub(super) fn pill(id: &'static str, label: &'static str, active: bool) -> State
             theme.TEXT.opacity(0.065)
         })
         .hover(|el| el.bg(theme.TEXT.opacity(0.13)))
-        .child(label)
+        .child(crate::i18n::tr(label))
 }
 
 pub(super) struct Styles {
@@ -165,9 +165,9 @@ impl Preview {
                         theme.TEXT_DIM
                     })
                     .child(if too_long {
-                        "CSS exceeds 16 KiB. Shorten it and apply again."
+                        crate::i18n::tr("CSS exceeds 16 KiB. Shorten it and apply again.")
                     } else {
-                        "Overrides apply to this preview only. Shift+Enter inserts a line break."
+                        crate::i18n::tr("Overrides apply to this preview only. Shift+Enter inserts a line break.")
                     }),
             )
     }
