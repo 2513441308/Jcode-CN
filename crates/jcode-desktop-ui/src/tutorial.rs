@@ -41,15 +41,15 @@ impl Workspace {
                     cx.notify();
                 }),
             )
-            .child("learn")
+            .child(crate::i18n::tr("learn"))
             .into_any_element()
     }
 
     pub(super) fn render_tutorial_guides(&self, cx: &mut Context<Self>) -> gpui::AnyElement {
         let heading = if self.onboarding_complete() {
-            "SHORTCUT REFERENCE"
+            crate::i18n::tr("SHORTCUT REFERENCE")
         } else {
-            "GETTING STARTED"
+            crate::i18n::tr("GETTING STARTED")
         };
         let modifier = if cfg!(target_os = "macos") {
             "⌘"
@@ -182,7 +182,7 @@ impl Workspace {
                             }),
                         )
                 })
-                .child(div().min_w_0().flex_1().child(label))
+                .child(div().min_w_0().flex_1().child(crate::i18n::tr(label)))
                 .when(practiced, |el| {
                     el.child(
                         div()
@@ -260,7 +260,7 @@ impl Workspace {
                         div()
                             .mt_3()
                             .text_size(px(19.0))
-                            .child("Workspace shortcuts"),
+                            .child(crate::i18n::tr("Workspace shortcuts")),
                     )
                     .child(
                         div()
@@ -268,7 +268,7 @@ impl Workspace {
                             .text_size(px(12.0))
                             .line_height(relative(1.5))
                             .text_color(Theme::global().TEXT_DIM)
-                            .child("Navigate, arrange panels, and adjust your view."),
+                            .child(crate::i18n::tr("Navigate, arrange panels, and adjust your view.")),
                     )
                     .child(
                         div()
@@ -276,8 +276,9 @@ impl Workspace {
                             .mb_2()
                             .text_size(px(10.0))
                             .text_color(Theme::global().TEXT_DIM)
-                            .child(format!(
-                                "Hold {modifier}, then press a key. Or click a row."
+                            .child(crate::i18n::tr_fmt(
+                                "Hold {}, then press a key. Or click a row.",
+                                &[modifier],
                             )),
                     )
                     .children(rows),

@@ -19,7 +19,7 @@ pub enum ConnectionStatus {
 
 impl ConnectionStatus {
     pub fn label(self) -> &'static str {
-        match self {
+        let label = match self {
             Self::Checking => "Checking…",
             Self::Testing => "Testing…",
             Self::Connected => "Connected",
@@ -28,11 +28,12 @@ impl ConnectionStatus {
             Self::Failed => "Needs attention",
             Self::NotConnected => "Not connected",
             Self::Unknown => "Status unavailable",
-        }
+        };
+        jcode_desktop_ui_core::i18n::tr(label)
     }
 
     pub fn detail(self) -> &'static str {
-        match self {
+        let detail = match self {
             Self::Checking => "Reading account status on this computer.",
             Self::Testing => "Sending a small live request through this account.",
             Self::Connected => "A live request through this account succeeded in the last 7 days.",
@@ -43,7 +44,8 @@ impl ConnectionStatus {
             Self::Failed => "The latest live request failed. Test again or reconnect.",
             Self::NotConnected => "Connect this account to make its models available.",
             Self::Unknown => "Could not read account health. Reopen Accounts to try again.",
-        }
+        };
+        jcode_desktop_ui_core::i18n::tr(detail)
     }
 
     pub fn color(self) -> gpui::Rgba {

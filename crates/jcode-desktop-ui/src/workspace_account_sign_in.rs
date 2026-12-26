@@ -239,11 +239,11 @@ impl State {
 
     fn primary_label(&self) -> &'static str {
         match self.stage {
-            Stage::Welcome => "Sign in with email",
-            Stage::Sending => "Sending code…",
-            Stage::Code { .. } => "Verify",
-            Stage::Verifying { .. } => "Verifying…",
-            Stage::Complete { .. } => "Signed in",
+            Stage::Welcome => crate::i18n::tr("Sign in with email"),
+            Stage::Sending => crate::i18n::tr("Sending code…"),
+            Stage::Code { .. } => crate::i18n::tr("Verify"),
+            Stage::Verifying { .. } => crate::i18n::tr("Verifying…"),
+            Stage::Complete { .. } => crate::i18n::tr("Signed in"),
         }
     }
 }
@@ -957,23 +957,23 @@ impl Workspace {
             .flex_col()
             .gap_2()
             .py_3()
-            .child(div().text_size(px(12.0)).child("Jcode account"))
+            .child(div().text_size(px(12.0)).child(crate::i18n::tr("Jcode account")))
             .child(
                 div()
                     .text_color(Theme::global().TEXT_DIM)
                     .child(if connected {
-                        "Account saved on this computer"
+                        crate::i18n::tr("Account saved on this computer")
                     } else {
-                        "Optional · Separate from your AI providers"
+                        crate::i18n::tr("Optional · Separate from your AI providers")
                     }),
             )
             .child(
                 account_button(
                     "settings-account-sign-in",
                     if connected {
-                        "Manage account"
+                        crate::i18n::tr("Manage account")
                     } else {
-                        "Sign in with email"
+                        crate::i18n::tr("Sign in with email")
                     },
                     false,
                     false,
@@ -1020,7 +1020,7 @@ impl Workspace {
                     div().w_full().max_w(px(LEFT_CONTENT_WIDTH)).flex().child(
                         account_button(
                             "account-sign-in-finish",
-                            "Finish onboarding",
+                            crate::i18n::tr("Finish onboarding"),
                             true,
                             self.account_sign_in.focused(Choice::Finish),
                         )
@@ -1169,9 +1169,9 @@ impl Workspace {
     fn account_onboarding_header(&self) -> gpui::Div {
         let theme = Theme::global();
         let title = match &self.account_sign_in.stage {
-            Stage::Code { .. } | Stage::Verifying { .. } => "Check your email",
-            Stage::Complete { .. } => "You're signed in",
-            _ => "Welcome to Jcode",
+            Stage::Code { .. } | Stage::Verifying { .. } => crate::i18n::tr("Check your email"),
+            Stage::Complete { .. } => crate::i18n::tr("You're signed in"),
+            _ => crate::i18n::tr("Welcome to Jcode"),
         };
         div()
             .flex()
@@ -1194,7 +1194,7 @@ impl Workspace {
                         div()
                             .text_size(px(13.0))
                             .font_weight(gpui::FontWeight::MEDIUM)
-                            .child("Jcode Desktop"),
+                            .child(crate::i18n::tr("Jcode Desktop")),
                     ),
             )
             .child(
@@ -1215,8 +1215,8 @@ impl Workspace {
         }
         let theme = Theme::global();
         let signed_in = match &state.stage {
-            Stage::Complete { email } => Some(format!("Signed in as {email}")),
-            _ if state.connected => Some("Signed in to Jcode".to_string()),
+            Stage::Complete { email } => Some(crate::i18n::tr_fmt("Signed in as {}", &[email])),
+            _ if state.connected => Some(crate::i18n::tr("Signed in to Jcode").to_string()),
             _ => None,
         };
         let mut section =
@@ -1260,7 +1260,7 @@ impl Workspace {
                         .debug_selector(|| "account-sign-in-sent".into())
                         .text_size(px(12.0))
                         .text_color(theme.TEXT_DIM)
-                        .child(format!("We emailed a code to {email}")),
+                        .child(crate::i18n::tr_fmt("We emailed a code to {}", &[&email])),
                 )
                 .child(
                     div()
@@ -1270,7 +1270,7 @@ impl Workspace {
                         .child(
                             account_button(
                                 "account-sign-in-gmail",
-                                "Open Gmail",
+                                crate::i18n::tr("Open Gmail"),
                                 false,
                                 state.focused(Choice::OpenGmail),
                             )
@@ -1282,7 +1282,7 @@ impl Workspace {
                         .child(
                             account_button(
                                 "account-sign-in-back",
-                                "Use another email",
+                                crate::i18n::tr("Use another email"),
                                 false,
                                 state.focused(Choice::StartOver),
                             )
@@ -1327,9 +1327,9 @@ impl Workspace {
             let picked = state.picked_email == Some(index);
             let focused = state.focused(Choice::Email(index));
             let action = if sending && picked {
-                "Sending…"
+                crate::i18n::tr("Sending…")
             } else {
-                "Send code"
+                crate::i18n::tr("Send code")
             };
             list = list.child(
                 div()
@@ -1567,9 +1567,9 @@ impl Workspace {
         let active = Theme::active_preset();
         let expanded = state.theme_expanded;
         let label = if expanded {
-            "Hide themes".to_string()
+            crate::i18n::tr("Hide themes").to_string()
         } else {
-            format!("Theme: {}", active.label())
+            crate::i18n::tr_fmt("Theme: {}", &[crate::i18n::tr(active.label())])
         };
         let toggle = div()
             .id("account-theme-toggle")
@@ -1722,7 +1722,7 @@ fn import_slider(importing: bool, focused: bool) -> gpui::Div {
             .justify_center()
             .text_size(px(12.0))
             .text_color(if active { theme.BG } else { theme.TEXT_DIM })
-            .child(text)
+            .child(crate::i18n::tr(text))
     };
     let (width, knob) = (px(116.0), px(58.0));
     div()
@@ -1771,7 +1771,7 @@ fn section(title: &'static str) -> gpui::Div {
         div()
             .text_size(px(15.0))
             .font_weight(gpui::FontWeight::MEDIUM)
-            .child(title),
+            .child(crate::i18n::tr(title)),
     )
 }
 
@@ -1779,7 +1779,7 @@ fn subheading(text: &'static str) -> gpui::Div {
     div()
         .text_size(px(11.0))
         .text_color(Theme::global().TEXT_DIM)
-        .child(text)
+        .child(crate::i18n::tr(text))
 }
 
 fn empty_note(id: &'static str, text: &'static str) -> gpui::Div {
@@ -1787,7 +1787,7 @@ fn empty_note(id: &'static str, text: &'static str) -> gpui::Div {
         .debug_selector(move || id.into())
         .text_size(px(13.0))
         .text_color(Theme::global().TEXT_DIM)
-        .child(text)
+        .child(crate::i18n::tr(text))
 }
 
 fn login_row(logo: &str, name: String, detail: String, trailing: gpui::Div) -> gpui::Div {

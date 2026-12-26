@@ -126,7 +126,7 @@ impl Panel {
         let change = cx.weak_entity();
         let cancel = change.clone();
         let search = cx.new(|cx| {
-            let mut search = PromptInput::new(cx, "Search accounts…", |_, _, _, _| {})
+            let mut search = PromptInput::new(cx, crate::i18n::tr("Search accounts…"), |_, _, _, _| {})
                 .without_command_completion()
                 .with_on_overlay_cancel(move |app| {
                     let restored = cancel.update(app, |panel, cx| {
@@ -163,7 +163,7 @@ impl Panel {
             provider: None,
             flow: None,
             prompt: None,
-            input: cx.new(|cx| LoginInput::new(cx, "Paste the code or callback URL")),
+            input: cx.new(|cx| LoginInput::new(cx, crate::i18n::tr("Paste the code or callback URL"))),
             busy: false,
             browser_opened: false,
             scroll: ScrollHandle::new(),
@@ -450,10 +450,10 @@ impl Panel {
         state.browser_opened = false;
         state.focus_pending = true;
         state.scroll.set_offset(point(px(0.), px(0.)));
-        state.input = cx.new(|cx| LoginInput::new(cx, "Paste the code or callback URL"));
+        state.input = cx.new(|cx| LoginInput::new(cx, crate::i18n::tr("Paste the code or callback URL")));
         if self.preview_state.is_some() {
             if provider.method == LoginMethod::ApiKey {
-                state.input = cx.new(|cx| LoginInput::new(cx, "Paste your API key"));
+                state.input = cx.new(|cx| LoginInput::new(cx, crate::i18n::tr("Paste your API key")));
             }
             self.set_preview_login_error(cx);
             return;
@@ -464,7 +464,7 @@ impl Panel {
                     let _ = flow.cancel();
                 });
             }
-            state.input = cx.new(|cx| LoginInput::new(cx, "Paste your API key"));
+            state.input = cx.new(|cx| LoginInput::new(cx, crate::i18n::tr("Paste your API key")));
         } else {
             match state.client.begin(provider.id, account.as_deref()) {
                 Ok(flow) => {
@@ -825,9 +825,9 @@ impl Panel {
                             theme.OK
                         })
                         .child(if self.login_target_session().is_some() {
-                            "Account connected. This session now uses it."
+                            crate::i18n::tr("Account connected. This session now uses it.")
                         } else {
-                            "Account connected."
+                            crate::i18n::tr("Account connected.")
                         }),
                 )
                 .child(
@@ -835,7 +835,7 @@ impl Panel {
                         .flex()
                         .flex_wrap()
                         .gap_2()
-                        .child(login_button("login-done", "Done").on_click(cx.listener(
+                        .child(login_button("login-done", crate::i18n::tr("Done")).on_click(cx.listener(
                             |this, _, window, cx| {
                                 this.close_login_picker(cx);
                                 if this.is_accounts_panel() {
@@ -846,7 +846,7 @@ impl Panel {
                             },
                         )))
                         .child(
-                            login_button("login-choose-model", "Pick a different model").on_click(
+                            login_button("login-choose-model", crate::i18n::tr("Pick a different model")).on_click(
                                 cx.listener(|this, _, _, cx| {
                                     this.close_login_picker(cx);
                                     if this.is_accounts_panel() {
@@ -868,7 +868,7 @@ impl Panel {
                     .child(
                         div()
                             .font_weight(FontWeight::SEMIBOLD)
-                            .child(format!("Sign in to {}", provider.display_name)),
+                            .child(crate::i18n::tr_fmt("Sign in to {}", &[provider.display_name])),
                     ),
             );
             let status =
@@ -895,7 +895,7 @@ impl Panel {
                     div()
                         .debug_selector(|| "login-search-empty".into())
                         .text_color(theme.TEXT_DIM)
-                        .child("No accounts match your search."),
+                        .child(crate::i18n::tr("No accounts match your search.")),
                 );
             }
             let rows = self.render_account_catalog(&providers, cx);
@@ -944,7 +944,7 @@ impl Panel {
                             div()
                                 .flex_1()
                                 .font_weight(FontWeight::SEMIBOLD)
-                                .child("Accounts"),
+                                .child(crate::i18n::tr("Accounts")),
                         )
                         .when(
                             state.provider.is_none() && !state.complete && !remote,
@@ -953,7 +953,7 @@ impl Panel {
                                 el.child(
                                     login_button(
                                         "login-test-all",
-                                        if running { "Testing all…" } else { "Test all" },
+                                        if running { crate::i18n::tr("Testing all…") } else { crate::i18n::tr("Test all") },
                                     )
                                     .when(running, |el| el.opacity(0.6))
                                     .tooltip(|_, cx| {
@@ -973,7 +973,7 @@ impl Panel {
                         .child(
                             login_button(
                                 "login-close",
-                                if state.busy { "Cancel" } else { "Close" },
+                                if state.busy { crate::i18n::tr("Cancel") } else { crate::i18n::tr("Close") },
                             )
                             .on_click(cx.listener(
                                 |this, _, window, cx| {
@@ -1078,7 +1078,7 @@ fn login_button(id: &'static str, label: &'static str) -> gpui::Stateful<gpui::D
         .text_color(Theme::global().TEXT)
         .cursor_pointer()
         .hover(|el| el.bg(Theme::global().PANEL_BORDER))
-        .child(label)
+        .child(crate::i18n::tr(label))
 }
 
 #[cfg(test)]

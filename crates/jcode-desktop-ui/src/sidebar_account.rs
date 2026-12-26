@@ -248,7 +248,7 @@ impl Workspace {
                     cx.notify();
                 }),
             )
-            .child("Show account email in sidebar")
+            .child(crate::i18n::tr("Show account email in sidebar"))
             .child(
                 div()
                     .text_color(if enabled {
@@ -256,7 +256,7 @@ impl Workspace {
                     } else {
                         theme.TEXT_DIM
                     })
-                    .child(if enabled { "On" } else { "Off" }),
+                    .child(if enabled { crate::i18n::tr("On") } else { crate::i18n::tr("Off") }),
             )
             .into_any_element()
     }
