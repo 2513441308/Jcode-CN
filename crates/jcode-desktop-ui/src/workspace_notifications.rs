@@ -264,12 +264,18 @@ impl Render for CoachDetails {
             .flex()
             .flex_col()
             .gap_2()
-            .child(self.0.label)
+            .child(crate::i18n::tr(self.0.label))
             .child(shortcut_keys(&self.0.keys))
             .child(
                 div()
                     .text_color(theme.TEXT_DIM)
-                    .child(self.0.because.clone()),
+                    .child(match self.0.because.strip_prefix("instead of ") {
+                        Some(reason) => crate::i18n::tr_fmt(
+                            "instead of {}",
+                            &[crate::i18n::tr_dynamic(reason)],
+                        ),
+                        None => self.0.because.clone(),
+                    }),
             )
     }
 }
@@ -308,6 +314,7 @@ impl Workspace {
         } else {
             label
         };
+        let label = crate::i18n::tr(label);
         let slide = if transition::policy(Transition::Coach).duration.is_zero() {
             0.0
         } else {
