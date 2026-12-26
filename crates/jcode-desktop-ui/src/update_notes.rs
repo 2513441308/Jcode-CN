@@ -149,27 +149,29 @@ pub(crate) struct Summary {
 fn summarize(entries: &[Entry], seen: Seen) -> Summary {
     let (heading, description, count) = match seen {
         Seen::New(0) => (
-            "No new changes in this build".into(),
-            "You’ve already seen these commits. Recent changes are listed below.",
+            crate::i18n::tr("No new changes in this build").into(),
+            crate::i18n::tr("You’ve already seen these commits. Recent changes are listed below."),
             entries.len(),
         ),
         Seen::New(count) => (
-            format!(
+            crate::i18n::tr_fmt(
                 "{} new {}",
-                count,
-                if count == 1 { "change" } else { "changes" }
+                &[
+                    &count.to_string(),
+                    if count == 1 { crate::i18n::tr("change") } else { crate::i18n::tr("changes") },
+                ],
             ),
-            "Included in this build since your last visit.",
+            crate::i18n::tr("Included in this build since your last visit."),
             count,
         ),
         Seen::FirstVisit => (
-            "Latest updates".into(),
-            "A quick look at what’s changed in Jcode Desktop.",
+            crate::i18n::tr("Latest updates").into(),
+            crate::i18n::tr("A quick look at what’s changed in Jcode Desktop."),
             entries.len(),
         ),
         Seen::OutsideHistory => (
-            "Latest updates".into(),
-            "Your previous build is outside the included history. Showing recent changes.",
+            crate::i18n::tr("Latest updates").into(),
+            crate::i18n::tr("Your previous build is outside the included history. Showing recent changes."),
             entries.len(),
         ),
     };
@@ -232,8 +234,8 @@ fn overview(raw: &str, current: &str) -> Option<ReleaseOverview> {
     if development {
         target.pre = semver::Prerelease::EMPTY;
         result.notes_version = target.to_string();
-        result.title = format!("Jcode Desktop {target} · Development preview");
-        result.release = format!("{target} · Development preview");
+        result.title = crate::i18n::tr_fmt("Jcode Desktop {} · Development preview", &[&target.to_string()]);
+        result.release = crate::i18n::tr_fmt("{} · Development preview", &[&target.to_string()]);
     }
 
     let mut matched = false;
