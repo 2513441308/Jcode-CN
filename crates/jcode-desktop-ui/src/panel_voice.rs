@@ -878,7 +878,7 @@ impl Panel {
                         .debug_selector(|| "voice-pending-status".into())
                         .flex_none()
                         .text_color(theme.ACCENT)
-                        .child("Jev routing…"),
+                        .child(crate::i18n::tr("Jev routing…")),
                     "voice-pending-pulse",
                     pulse,
                     |el, opacity| el.opacity(opacity),

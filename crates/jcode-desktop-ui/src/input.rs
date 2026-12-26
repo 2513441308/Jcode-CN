@@ -314,7 +314,7 @@ fn command_suggestions_with_efforts(
             .filter(|model| query.is_empty() || model.to_ascii_lowercase().contains(&query))
             .map(|model| CommandSuggestion {
                 value: format!("/model {model}"),
-                help: "Switch this session".into(),
+                help: crate::i18n::tr("Switch this session").into(),
                 detail: None,
                 header: None,
                 toggle: None,
@@ -337,7 +337,7 @@ fn command_suggestions_with_efforts(
                 help: if efforts.current == Some(effort) {
                     "Current".into()
                 } else {
-                    "Set reasoning effort".into()
+                    crate::i18n::tr("Set reasoning effort").into()
                 },
                 detail: None,
                 header: None,
@@ -2314,7 +2314,7 @@ impl Render for PromptInput {
                         el.debug_selector(|| "video-attachment".into())
                             .rounded_full()
                             .px_3()
-                            .child("Video")
+                            .child(crate::i18n::tr("Video"))
                     })
                     .when_some(attachment.preview.clone(), |el, preview| {
                         el.rounded_md().child(
@@ -2347,7 +2347,7 @@ impl Render for PromptInput {
                             .child(
                                 div()
                                     .text_color(Theme::global().TEXT_FAINT)
-                                    .child("remove ×"),
+                                    .child(crate::i18n::tr("remove ×")),
                             ),
                     )
                     .cursor_pointer()
@@ -2428,7 +2428,7 @@ impl Render for PromptInput {
                                                         .py_2()
                                                         .text_size(px(12.0))
                                                         .text_color(Theme::global().TEXT_FAINT)
-                                                        .child("No models match"),
+                                                        .child(crate::i18n::tr("No models match")),
                                                 )
                                             })
                                             .when(!suggestions.is_empty(), |el| {
@@ -2592,10 +2592,10 @@ impl Render for PromptInput {
                     .text_size(px(14.0))
                     .text_color(Theme::global().TEXT_DIM)
                     .when(!self.content.is_empty(), |el| {
-                        el.child(div().text_size(px(10.0)).child("Appending on a new line"))
+                        el.child(div().text_size(px(10.0)).child(crate::i18n::tr("Appending on a new line")))
                     })
                     .child(div().flex_none().child(if preview.trim().is_empty() {
-                        "Listening…".to_owned()
+                        crate::i18n::tr("Listening…").to_owned()
                     } else {
                         preview.clone()
                     }))

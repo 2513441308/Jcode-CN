@@ -44,7 +44,7 @@ impl Panel {
         let theme = Theme::global();
         let screenshot_mode = crate::config::display().screenshot_mode;
         let account_label = if screenshot_mode {
-            "Account hidden".to_string()
+            crate::i18n::tr("Account hidden").to_string()
         } else {
             serving_account_label(
                 self.provider.as_deref(),
@@ -67,7 +67,7 @@ impl Panel {
             .flatten()
             .map(|host| {
                 if host == crate::managed_cloud::HOST {
-                    "Jcode Cloud".to_string()
+                    crate::i18n::tr("Jcode Cloud").to_string()
                 } else {
                     host
                 }
@@ -316,7 +316,7 @@ impl Panel {
                                         .tooltip(|_, cx| {
                                             cx.new(|_| {
                                                 super::usage::MeterTooltip(
-                                                    "Attach images, videos (up to 16 MiB), or file paths".into(),
+                                                    crate::i18n::tr("Attach images, videos (up to 16 MiB), or file paths").into(),
                                                 )
                                             }).into()
                                         })
@@ -498,7 +498,7 @@ impl Render for LocationTooltip {
             .bg(Theme::global().HEADER_BG)
             .text_size(px(12.))
             .text_color(Theme::global().TEXT)
-            .child("Switch folder")
+            .child(crate::i18n::tr("Switch folder"))
     }
 }
 
@@ -541,7 +541,7 @@ impl Panel {
         let previous = std::mem::replace(&mut self.session_id, request_id);
         self.working_dir = Some(directory);
         self.title = "New session".into();
-        self.status = "Starting session · you can type now".into();
+        self.status = crate::i18n::tr("Starting session · you can type now").into();
         self.connection_phase.clear();
         self.history_loaded = false;
         self.input
@@ -576,7 +576,7 @@ pub(super) fn composer_pill(id: &'static str) -> gpui::Stateful<gpui::Div> {
 /// the TUI's compact model label.
 pub(super) fn pretty_model_label(model: Option<&str>) -> String {
     let Some(model) = model.map(str::trim).filter(|model| !model.is_empty()) else {
-        return "Choose model".into();
+        return crate::i18n::tr("Choose model").into();
     };
     let pretty = jcode_provider_core::model_names::pretty_model_display_name(model);
     match pretty.strip_prefix("Claude ") {
