@@ -26,7 +26,7 @@ impl PromptInput {
             files: true,
             directories: false,
             multiple: true,
-            prompt: Some("Attach files".into()),
+            prompt: Some(crate::i18n::tr("Attach files").into()),
         });
         cx.spawn_in(window, async move |input, cx| {
             let result = selection.await;
@@ -35,7 +35,7 @@ impl PromptInput {
                 Ok(Ok(None)) => {}
                 _ => {
                     input.attachment_notice =
-                        Some("File picker unavailable. Drag files here instead.".into());
+                        Some(crate::i18n::tr("File picker unavailable. Drag files here instead.").into());
                     cx.notify();
                 }
             });

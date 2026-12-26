@@ -27,8 +27,8 @@ pub(crate) fn age() -> String {
         .as_secs();
     BUILT_AT
         .parse::<u64>()
-        .map(|built| format!("Built {}", format_age(now.saturating_sub(built))))
-        .unwrap_or_else(|_| "Build time unavailable".into())
+        .map(|built| crate::i18n::tr_fmt("Built {}", &[&format_age(now.saturating_sub(built))]))
+        .unwrap_or_else(|_| crate::i18n::tr("Build time unavailable").into())
 }
 
 pub fn label() -> String {
@@ -113,17 +113,17 @@ impl Render for BuildTooltip {
             .border_color(theme.PANEL_BORDER)
             .text_size(px(11.))
             .text_color(theme.TEXT_DIM)
-            .child(format!(
+            .child(crate::i18n::tr_fmt(
                 "Jcode Desktop · {}",
-                if development() {
-                    "Development build"
+                &[if development() {
+                    crate::i18n::tr("Development build")
                 } else {
-                    "Release build"
-                }
+                    crate::i18n::tr("Release build")
+                }],
             ))
-            .child(format!("Version: {VERSION}"))
-            .child(format!("Commit: {}", revision()))
-            .child(format!("Build ID: {BUILD_ID}"))
+            .child(crate::i18n::tr_fmt("Version: {}", &[VERSION]))
+            .child(crate::i18n::tr_fmt("Commit: {}", &[&revision()]))
+            .child(crate::i18n::tr_fmt("Build ID: {}", &[BUILD_ID]))
     }
 }
 
@@ -133,10 +133,10 @@ fn format_age(seconds: u64) -> String {
     const DAY: u64 = 24 * HOUR;
 
     match seconds {
-        0..60 => "just now".to_owned(),
-        60..3600 => format!("{}m ago", seconds / MINUTE),
-        3600..86400 => format!("{}h ago", seconds / HOUR),
-        _ => format!("{}d ago", seconds / DAY),
+        0..60 => crate::i18n::tr("just now").to_owned(),
+        60..3600 => crate::i18n::tr_fmt("{}m ago", &[&(seconds / MINUTE).to_string()]),
+        3600..86400 => crate::i18n::tr_fmt("{}h ago", &[&(seconds / HOUR).to_string()]),
+        _ => crate::i18n::tr_fmt("{}d ago", &[&(seconds / DAY).to_string()]),
     }
 }
 

@@ -32,10 +32,10 @@ impl RenderOnce for DiffBlock {
                 // disappear or acquire invented additions/deletions.
                 diff_model::DiffPreview {
                     files: vec![diff_model::DiffFile {
-                        path: "Patch".into(),
+                        path: crate::i18n::tr("Patch").into(),
                         previous_path: None,
-                        kind: "Preview".into(),
-                        note: Some("Unrecognized patch format. Original text is shown.".into()),
+                        kind: crate::i18n::tr("Preview").into(),
+                        note: Some(crate::i18n::tr("Unrecognized patch format. Original text is shown.").into()),
                         hunks: vec![diff_model::DiffHunk {
                             header: String::new(),
                             lines: self
