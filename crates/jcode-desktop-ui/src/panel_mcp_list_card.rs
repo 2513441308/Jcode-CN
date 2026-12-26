@@ -146,7 +146,12 @@ fn pill(theme: &Theme, text: String) -> Div {
 }
 
 fn plural(count: usize, word: &str) -> String {
-    format!("{count} {word}{}", if count == 1 { "" } else { "s" })
+    let word = crate::i18n::tr_dynamic(word);
+    if count == 1 {
+        crate::i18n::tr_fmt("{} {}", &[&count.to_string(), word])
+    } else {
+        crate::i18n::tr_fmt("{} {}s", &[&count.to_string(), word])
+    }
 }
 
 pub(super) fn render(
@@ -188,10 +193,12 @@ pub(super) fn render(
                 .debug_selector(|| "mcp-list-summary".into())
                 .text_size(px(12.0))
                 .text_color(theme.TEXT_FAINT)
-                .child(format!(
+                .child(crate::i18n::tr_fmt(
                     "{} connected · {}",
-                    view.servers.len(),
-                    plural(view.tool_count(), "tool")
+                    &[
+                        &view.servers.len().to_string(),
+                        &plural(view.tool_count(), "tool"),
+                    ],
                 )),
         )
         .when_some(tokens, |el, tokens| el.child(tokens));
@@ -249,7 +256,7 @@ pub(super) fn render(
                         )
                         .when(hidden > 0, |el| {
                             el.child(
-                                pill(theme, format!("+{hidden} more"))
+                                pill(theme, crate::i18n::tr_fmt("+{} more", &[&hidden.to_string()]))
                                     .id(("mcp-list-more", index * 256 + n))
                                     .debug_selector(|| "mcp-list-more".into())
                                     .text_color(theme.LINK)
