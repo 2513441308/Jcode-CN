@@ -253,11 +253,11 @@ impl DiffView {
 
     fn status(&self) -> &'static str {
         if self.failed {
-            "Apply failed · proposed changes"
+            crate::i18n::tr("Apply failed · proposed changes")
         } else if self.done {
-            "Completed · requested changes"
+            crate::i18n::tr("Completed · requested changes")
         } else {
-            "Proposed changes"
+            crate::i18n::tr("Proposed changes")
         }
     }
 
@@ -327,10 +327,11 @@ impl DiffView {
     ) -> AnyElement {
         let id = id.into();
         let selector = id.clone();
+        let raw: String = label.into();
         let label = if self.copied.as_ref() == Some(&id) {
-            "Copied!".to_owned()
+            crate::i18n::tr("Copied!").to_owned()
         } else {
-            label.into()
+            crate::i18n::tr_dynamic(&raw).to_owned()
         };
         div()
             .id(SharedString::from(id.clone()))
@@ -537,7 +538,7 @@ impl DiffView {
                             div()
                                 .px_2()
                                 .text_color(theme.TEXT_DIM)
-                                .child(format!("From {old}")),
+                                .child(crate::i18n::tr_fmt("From {}", &[old])),
                         )
                     })
                     .child(
@@ -600,12 +601,12 @@ impl DiffView {
                             cx,
                         ))
                     })
-                    .child(div().px_2().text_color(theme.TEXT_DIM).child(format!(
-                        "Rows {}–{} of {}",
-                        start + 1,
-                        end,
-                        state.rows.len()
-                    )))
+                    .child(div().px_2().text_color(theme.TEXT_DIM).child(
+                        crate::i18n::tr_fmt(
+                            "Rows {}–{} of {}",
+                            &[&(start + 1).to_string(), &end.to_string(), &state.rows.len().to_string()],
+                        ),
+                    ))
                     .when(end < state.rows.len(), |el| {
                         el.child(self.control(
                             format!("diff-more-{index}"),
@@ -885,11 +886,9 @@ impl Render for DiffView {
                             cx,
                         ))
                     })
-                    .child(format!(
+                    .child(crate::i18n::tr_fmt(
                         "Files {}–{} of {}",
-                        start + 1,
-                        end,
-                        self.files.len()
+                        &[&(start + 1).to_string(), &end.to_string(), &self.files.len().to_string()],
                     ))
                     .when(end < self.files.len(), |el| {
                         el.child(self.control(
