@@ -459,6 +459,8 @@ pub const ZH_CN_TABLE: &[(&str, &str)] = &[
     ("Nari rejected the session", "Nari 拒绝了该会话"),
     ("Nari unreachable · Check connection", "Nari 无法连接 · 请检查网络"),
     ("Navigate, arrange panels, and adjust your view.", "导航、排列面板并调整视图。"),
+    ("Neutral dark", "中性深色"),
+    ("Neutral light", "中性浅色"),
     ("Never switched to automatically. Used only when you pick it.", "不会被自动切换。仅在你手动选择时使用。"),
     ("New", "新"),
     ("New branch name, e.g. feature/search", "新分支名，例如 feature/search"),
