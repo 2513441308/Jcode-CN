@@ -7462,7 +7462,7 @@ impl Workspace {
                     cx.notify();
                 }),
             )
-            .child(label)
+            .child(crate::i18n::tr(label))
             .into_any_element()
     }
 

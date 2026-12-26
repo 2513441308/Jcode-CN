@@ -299,7 +299,7 @@ impl Workspace {
                 })
                 .tooltip(move |_, cx| cx.new(|_| remotes::HeaderTooltip(tip.into())).into())
                 .child(glyph)
-                .child(div().min_w_0().truncate().child(label))
+                .child(div().min_w_0().truncate().child(crate::i18n::tr(label)))
         };
         div()
             .flex_none()
