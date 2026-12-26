@@ -5,31 +5,65 @@
 //! no allocation, and Simplified Chinese looks the key up in [`ZH_CN_TABLE`].
 //! Unknown keys fall back to the English text, never to an empty string.
 
-use std::sync::atomic::{AtomicU8, Ordering};
-
 use crate::config::Language;
 
-/// `u8::MAX` means "not initialized yet"; the first read seeds the value from
-/// the persisted desktop configuration, mirroring how `Theme` loads its preset.
-static ACTIVE_LANGUAGE: AtomicU8 = AtomicU8::new(u8::MAX);
+// The active language is process-global in real builds. Tests share one
+// process across parallel test threads, so test builds keep the selection
+// thread-local: a test that switches to Chinese cannot leak into a sibling
+// test asserting English copy. The UI is single-threaded, so one thread still
+// observes the same global value the app uses.
+#[cfg(not(any(test, feature = "test-support")))]
+mod state {
+    use super::Language;
+    use std::sync::atomic::{AtomicU8, Ordering};
 
-/// The current interface language. The first call initializes the process-wide
-/// selection from `config.toml`; later calls return the in-memory choice.
-pub fn active_language() -> Language {
-    let stored = ACTIVE_LANGUAGE.load(Ordering::Acquire);
-    if stored == u8::MAX {
-        let configured = crate::config::get().appearance.language;
-        ACTIVE_LANGUAGE.store(configured.index(), Ordering::Release);
-        configured
-    } else {
-        Language::from_index(stored)
+    /// `u8::MAX` means "not initialized yet"; the first read seeds the value
+    /// from the persisted desktop configuration, mirroring how `Theme` loads
+    /// its preset.
+    static ACTIVE_LANGUAGE: AtomicU8 = AtomicU8::new(u8::MAX);
+
+    pub fn get() -> Option<Language> {
+        let stored = ACTIVE_LANGUAGE.load(Ordering::Acquire);
+        (stored != u8::MAX).then(|| Language::from_index(stored))
     }
+
+    pub fn set(language: Language) {
+        ACTIVE_LANGUAGE.store(language.index(), Ordering::Release);
+    }
+}
+
+#[cfg(any(test, feature = "test-support"))]
+mod state {
+    use super::Language;
+    use std::cell::Cell;
+
+    thread_local! {
+        static ACTIVE_LANGUAGE: Cell<Option<Language>> = const { Cell::new(None) };
+    }
+
+    pub fn get() -> Option<Language> {
+        ACTIVE_LANGUAGE.with(Cell::get)
+    }
+
+    pub fn set(language: Language) {
+        ACTIVE_LANGUAGE.with(|cell| cell.set(Some(language)));
+    }
+}
+
+/// The current interface language. The first call initializes the selection
+/// from `config.toml`; later calls return the in-memory choice.
+pub fn active_language() -> Language {
+    state::get().unwrap_or_else(|| {
+        let configured = crate::config::get().appearance.language;
+        state::set(configured);
+        configured
+    })
 }
 
 /// Switch the interface language for this process. Persistence is the
 /// caller's responsibility (`config::persist_language`).
 pub fn set_language(language: Language) {
-    ACTIVE_LANGUAGE.store(language.index(), Ordering::Release);
+    state::set(language);
 }
 
 /// Translate an English interface string into the active language.
@@ -78,16 +112,6 @@ fn zh_cn(en: &'static str) -> &'static str {
         .unwrap_or(en)
 }
 
-/// The active language is process-global. Every test that switches it must
-/// hold this lock and restore the previous language before returning, or
-/// parallel tests observe each other's selection.
-#[cfg(any(test, feature = "test-support"))]
-pub fn test_language_lock() -> std::sync::MutexGuard<'static, ()> {
-    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
-    LOCK.lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner())
-}
-
 /// English → Simplified Chinese table. Keys must stay sorted by byte order for
 /// the binary search in [`zh_cn`]; `zh_cn_table_is_sorted_and_unique` enforces
 /// it. Placeholder counts (`{}`) must match between key and translation.
@@ -112,6 +136,7 @@ pub const ZH_CN_TABLE: &[(&str, &str)] = &[
     ("Arrow: dependency · Dashed: reports to", "箭头：依赖 · 虚线：汇报关系"),
     ("Ask Jcode about the app", "向 Jcode 询问本应用"),
     ("Attach images, videos (up to 16 MiB), or file paths", "附加图片、视频（最大 16 MiB）或文件路径"),
+    ("Authenticating", "正在认证"),
     ("Automatic return is unavailable here. After approving, paste the full localhost address from your browser. It stays private.", "此处无法自动返回。批准后，请粘贴浏览器最终跳转到的完整 localhost 地址。该地址会保密。"),
     ("Back to chat", "返回聊天"),
     ("Back · Esc", "返回 · Esc"),
@@ -123,7 +148,9 @@ pub const ZH_CN_TABLE: &[(&str, &str)] = &[
     ("Change review", "变更审阅"),
     ("Changelog", "更新日志"),
     ("Check your email", "请查收邮件"),
+    ("Checking for updates…", "正在检查更新…"),
     ("Checking your code…", "正在验证代码…"),
+    ("Checking…", "检查中…"),
     ("Choose a model", "选择模型"),
     ("Choose a palette. Changes save automatically.", "选择配色方案，更改会自动保存。"),
     ("Choose model", "选择模型"),
@@ -142,18 +169,24 @@ pub const ZH_CN_TABLE: &[(&str, &str)] = &[
     ("Connect another machine", "连接另一台机器"),
     ("Connect via SSH", "通过 SSH 连接"),
     ("Connected", "已连接"),
+    ("Connecting", "连接中"),
+    ("Connection lost. Reconnecting…", "连接中断，正在重新连接…"),
     ("Connection needs attention", "连接需要处理"),
     ("Context used   ·   Todos:", "已用上下文   ·   待办："),
     ("Copy code", "复制代码"),
     ("Copy diff", "复制差异"),
     ("Copy link", "复制链接"),
     ("Could not open first-run Desktop", "无法打开首次启动的 Desktop"),
+    ("Couldn't check", "无法检查"),
     ("Creating a private sign-in link…", "正在创建私密登录链接…"),
     ("Ctrl+Shift+J to stop", "按 Ctrl+Shift+J 停止"),
+    ("Current", "当前"),
     ("Current window", "当前窗口"),
     ("Dark Neutral", "深中性"),
+    ("Development build", "开发构建"),
     ("Device code: {}", "设备代码：{}"),
     ("Done", "完成"),
+    ("Downloading {}…", "正在下载 {}…"),
     ("Drag an account here", "将账号拖到此处"),
     ("English", "English"),
     ("Enter the code below on the sign-in page. This window continues automatically.", "请在登录页面输入下方代码。此窗口会自动继续。"),
@@ -202,6 +235,7 @@ pub const ZH_CN_TABLE: &[(&str, &str)] = &[
     ("No accounts match your search.", "没有匹配搜索的账号。"),
     ("No change content supplied.", "未提供变更内容。"),
     ("No changed lines to preview.", "没有可预览的变更行。"),
+    ("No channel update", "渠道无更新"),
     ("No connected accounts", "没有已连接的账号"),
     ("No existing conversations were offered.", "没有提供现有会话。"),
     ("No images in this session yet", "此会话中还没有图片"),
@@ -212,6 +246,7 @@ pub const ZH_CN_TABLE: &[(&str, &str)] = &[
     ("No todos", "没有待办"),
     ("No usage recorded yet", "暂无使用记录"),
     ("Normal", "普通"),
+    ("Not signed in", "未登录"),
     ("Ocean", "海洋"),
     ("Off", "关"),
     ("Offered conversations (newest first)", "提供的会话（最新在前）"),
@@ -239,6 +274,7 @@ pub const ZH_CN_TABLE: &[(&str, &str)] = &[
     ("Prepare secure sign-in", "准备安全登录"),
     ("Press Super+Enter to start a new session here", "按 Super+Enter 在这里开始新会话"),
     ("Preview", "预览"),
+    ("Provider stop reason: {}", "服务商停止原因：{}"),
     ("Pure Black", "纯黑"),
     ("Queue paused · Resume queue", "队列已暂停 · 继续队列"),
     ("Queued · sends when connected", "已排队 · 连接后发送"),
@@ -250,7 +286,17 @@ pub const ZH_CN_TABLE: &[(&str, &str)] = &[
     ("Rendering HTML…", "正在渲染 HTML…"),
     ("Rendering PDF page…", "正在渲染 PDF 页面…"),
     ("Report", "汇报"),
+    ("Request failed. Retried automatically", "请求失败，已自动重试"),
+    ("Request failed. Retrying automatically", "请求失败，正在自动重试"),
     ("Reset", "重置"),
+    ("Response interrupted", "回复已中断"),
+    ("Response stopped", "回复已停止"),
+    ("Response stopped before the tool result was received.", "收到工具结果前回复已停止。"),
+    ("Response stopped: error", "回复已停止：错误"),
+    ("Response stopped: limit reached", "回复已停止：达到上限"),
+    ("Response stopped: provider guardrail", "回复已停止：服务商护栏"),
+    ("Response stopped: session crashed", "回复已停止：会话崩溃"),
+    ("Restart", "重启"),
     ("Resume session", "恢复会话"),
     ("Retry", "重试"),
     ("Retry connection", "重试连接"),
@@ -275,6 +321,7 @@ pub const ZH_CN_TABLE: &[(&str, &str)] = &[
     ("Selection time unknown", "选择时间未知"),
     ("Send code", "发送代码"),
     ("Sending code…", "正在发送代码…"),
+    ("Sending request", "正在发送请求"),
     ("Sending…", "发送中…"),
     ("Session map · two-finger scroll to pan · pinch open or select a session to return", "会话地图 · 双指滚动平移 · 捏合打开或选择会话返回"),
     ("Set reasoning effort", "设置推理强度"),
@@ -283,6 +330,7 @@ pub const ZH_CN_TABLE: &[(&str, &str)] = &[
     ("Show less", "收起"),
     ("Show pressed shortcuts", "显示按下的快捷键"),
     ("Sidebar", "侧边栏"),
+    ("Sign in to Jcode", "登录 Jcode"),
     ("Sign in to {}", "登录到 {}"),
     ("Sign in with email", "使用邮箱登录"),
     ("Sign-in link ready", "登录链接已就绪"),
@@ -296,6 +344,7 @@ pub const ZH_CN_TABLE: &[(&str, &str)] = &[
     ("Sounds · all windows", "声音 · 所有窗口"),
     ("Start a new sign-in", "重新开始登录"),
     ("Starting session · you can type now", "正在启动会话 · 现在可以输入"),
+    ("Stop requested by you", "你请求了停止"),
     ("Subscription", "订阅"),
     ("Super+/ or F1 to close", "按 Super+/ 或 F1 关闭"),
     ("Swarm graph", "群体图谱"),
@@ -305,6 +354,10 @@ pub const ZH_CN_TABLE: &[(&str, &str)] = &[
     ("Test all", "全部测试"),
     ("Testing all…", "正在全部测试…"),
     ("The code stays private and is never sent to chat.", "代码会保密，绝不会发送到聊天中。"),
+    ("The response may still be running.", "回复可能仍在运行。"),
+    ("The runtime confirmed this response was interrupted.", "运行时已确认此回复被中断。"),
+    ("The runtime reports that the response failed. No further details were provided.", "运行时报告此回复失败，未提供更多细节。"),
+    ("The runtime reports that the session crashed. No further details were provided.", "运行时报告会话已崩溃，未提供更多细节。"),
     ("Theme", "主题"),
     ("Theme: {}", "主题：{}"),
     ("This applet is no longer running.", "此小程序已停止运行。"),
@@ -314,7 +367,13 @@ pub const ZH_CN_TABLE: &[(&str, &str)] = &[
     ("Todos", "待办"),
     ("Todos left in closed sessions. Open the session from the sidebar to continue.", "已关闭会话中还有待办。请从侧边栏打开该会话继续。"),
     ("Transcribed", "已转写"),
+    ("Unable to check", "无法检查"),
     ("Unfinished work", "未完成的工作"),
+    ("Update", "更新"),
+    ("Update failed", "更新失败"),
+    ("Update ready", "更新已就绪"),
+    ("Update result", "更新结果"),
+    ("Updating…", "正在更新…"),
     ("Usage history unavailable", "使用记录不可用"),
     ("Use another email", "使用其他邮箱"),
     ("Use this computer", "使用这台电脑"),
@@ -322,6 +381,7 @@ pub const ZH_CN_TABLE: &[(&str, &str)] = &[
     ("Verify", "验证"),
     ("Verifying…", "验证中…"),
     ("Video", "视频"),
+    ("Waiting for model", "等待模型"),
     ("Warm neutral", "暖中性"),
     ("Warm studio", "暖工作室"),
     ("We emailed a code to {}", "我们已向 {} 发送验证码"),
@@ -334,6 +394,7 @@ pub const ZH_CN_TABLE: &[(&str, &str)] = &[
     ("Workspace shortcuts", "工作区快捷键"),
     ("Workspace {} is empty", "工作区 {} 为空"),
     ("You are all caught up.", "已全部处理完毕。"),
+    ("You interrupted this response. Waiting for the runtime to confirm cancellation.", "你中断了此回复，正在等待运行时确认取消。"),
     ("You said", "你说了"),
     ("You're signed in", "你已登录"),
     ("Your key is saved in Jcode's private credential store, never in chat.", "你的密钥保存在 Jcode 的私有凭据存储中，绝不会进入聊天。"),
@@ -358,7 +419,11 @@ pub const ZH_CN_TABLE: &[(&str, &str)] = &[
     ("todos", "待办"),
     ("tracked turn", "次跟踪回合"),
     ("tracked turns", "次跟踪回合"),
+    ("v{} out", "{} 已发布"),
     ("worktree", "工作树"),
+    ("{} available", "{} 可用"),
+    ("{} plan", "{} 套餐"),
+    ("{} released", "{} 已发布"),
     ("{} sessions", "{} 个会话"),
     ("{} {} · {}", "{} {} · {}"),
     ("{} {} · {} · No tracked turns", "{} {} · {} · 无跟踪回合"),
@@ -377,7 +442,6 @@ mod tests {
 
     #[test]
     fn english_passes_through_and_zh_cn_translates_and_falls_back() {
-        let _guard = super::test_language_lock();
         let original = super::active_language();
         super::set_language(Language::English);
         assert_eq!(super::tr("Settings"), "Settings");
@@ -392,7 +456,6 @@ mod tests {
 
     #[test]
     fn tr_fmt_substitutes_arguments_in_order() {
-        let _guard = super::test_language_lock();
         let original = super::active_language();
         super::set_language(Language::English);
         assert_eq!(super::tr_fmt("{} sessions", &["3"]), "3 sessions");
@@ -403,7 +466,6 @@ mod tests {
 
     #[test]
     fn tr_fmt_leaves_extra_placeholders_and_plain_strings_intact() {
-        let _guard = super::test_language_lock();
         let original = super::active_language();
         super::set_language(Language::English);
         assert_eq!(super::tr_fmt("plain", &["unused"]), "plain");

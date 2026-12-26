@@ -8,21 +8,21 @@ fn status_label(
     source: bool,
 ) -> (String, Option<&'static str>) {
     match update {
-        UpdateState::Checking => ("Updating…".into(), None),
-        UpdateState::Available { version } => (format!("Downloading {version}…"), None),
-        UpdateState::ReadyToRestart { .. } => ("Update ready".into(), Some("Restart")),
-        UpdateState::Finished { .. } => ("Update result".into(), None),
-        UpdateState::Failed { .. } => ("Update failed".into(), Some("Retry")),
+        UpdateState::Checking => (crate::i18n::tr("Updating…").into(), None),
+        UpdateState::Available { version } => (crate::i18n::tr_fmt("Downloading {}…", &[version]), None),
+        UpdateState::ReadyToRestart { .. } => (crate::i18n::tr("Update ready").into(), Some(crate::i18n::tr("Restart"))),
+        UpdateState::Finished { .. } => (crate::i18n::tr("Update result").into(), None),
+        UpdateState::Failed { .. } => (crate::i18n::tr("Update failed").into(), Some(crate::i18n::tr("Retry"))),
         UpdateState::Idle => match release {
             ReleaseStatus::Unknown | ReleaseStatus::Checking => {
-                ("Checking for updates…".into(), None)
+                (crate::i18n::tr("Checking for updates…").into(), None)
             }
-            ReleaseStatus::Current { .. } => ("No channel update".into(), None),
+            ReleaseStatus::Current { .. } => (crate::i18n::tr("No channel update").into(), None),
             // A source checkout cannot install a release in place.
-            ReleaseStatus::Newer { version } if source => (format!("{version} released"), None),
-            ReleaseStatus::Newer { version } => (format!("{version} available"), Some("Update")),
-            ReleaseStatus::Error { .. } => ("Unable to check".into(), None),
-            ReleaseStatus::Source => ("Development build".into(), None),
+            ReleaseStatus::Newer { version } if source => (crate::i18n::tr_fmt("{} released", &[version]), None),
+            ReleaseStatus::Newer { version } => (crate::i18n::tr_fmt("{} available", &[version]), Some(crate::i18n::tr("Update"))),
+            ReleaseStatus::Error { .. } => (crate::i18n::tr("Unable to check").into(), None),
+            ReleaseStatus::Source => (crate::i18n::tr("Development build").into(), None),
         },
     }
 }
@@ -39,15 +39,15 @@ enum Tone {
 /// `None` when the Restart or Update action already says it.
 fn check_feedback(release: &ReleaseStatus, update: &UpdateState) -> Option<(String, Tone)> {
     Some(match update {
-        UpdateState::Checking => ("Checking…".into(), Tone::Busy),
-        UpdateState::Available { version } => (format!("Downloading {version}…"), Tone::Busy),
+        UpdateState::Checking => (crate::i18n::tr("Checking…").into(), Tone::Busy),
+        UpdateState::Available { version } => (crate::i18n::tr_fmt("Downloading {}…", &[version]), Tone::Busy),
         UpdateState::ReadyToRestart { .. } => return None,
-        UpdateState::Failed { .. } => ("Update failed".into(), Tone::Bad),
+        UpdateState::Failed { .. } => (crate::i18n::tr("Update failed").into(), Tone::Bad),
         UpdateState::Finished { .. } | UpdateState::Idle => match release {
-            ReleaseStatus::Unknown | ReleaseStatus::Checking => ("Checking…".into(), Tone::Busy),
-            ReleaseStatus::Current { .. } => ("No channel update".into(), Tone::Good),
-            ReleaseStatus::Newer { version } => (format!("v{version} out"), Tone::News),
-            ReleaseStatus::Error { .. } => ("Couldn't check".into(), Tone::Bad),
+            ReleaseStatus::Unknown | ReleaseStatus::Checking => (crate::i18n::tr("Checking…").into(), Tone::Busy),
+            ReleaseStatus::Current { .. } => (crate::i18n::tr("No channel update").into(), Tone::Good),
+            ReleaseStatus::Newer { version } => (crate::i18n::tr_fmt("v{} out", &[version]), Tone::News),
+            ReleaseStatus::Error { .. } => (crate::i18n::tr("Couldn't check").into(), Tone::Bad),
             ReleaseStatus::Source => return None,
         },
     })

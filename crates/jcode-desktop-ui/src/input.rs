@@ -335,7 +335,7 @@ fn command_suggestions_with_efforts(
             .map(|effort| CommandSuggestion {
                 value: format!("/effort {effort}"),
                 help: if efforts.current == Some(effort) {
-                    "Current".into()
+                    crate::i18n::tr("Current").into()
                 } else {
                     crate::i18n::tr("Set reasoning effort").into()
                 },
@@ -361,7 +361,7 @@ fn command_suggestions_with_efforts(
         .into_iter()
         .map(|(value, help, _)| CommandSuggestion {
             value: value.into(),
-            help: help.into(),
+            help: crate::i18n::tr(help).into(),
             detail: None,
             header: None,
             toggle: None,
@@ -907,7 +907,7 @@ impl PromptInput {
                             .unwrap_or_else(|| model_menu::usage_label(None, now)),
                     );
                     suggestion.help = if current == Some(model) {
-                        "Current".into()
+                        crate::i18n::tr("Current").into()
                     } else {
                         String::new()
                     };

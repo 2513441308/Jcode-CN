@@ -37,8 +37,8 @@ impl StopNotice {
     pub(super) fn title(&self) -> &str {
         match self.retry {
             AutoRetry::None => &self.title,
-            AutoRetry::Pending => "Request failed. Retrying automatically",
-            AutoRetry::Recovered => "Request failed. Retried automatically",
+            AutoRetry::Pending => crate::i18n::tr("Request failed. Retrying automatically"),
+            AutoRetry::Recovered => crate::i18n::tr("Request failed. Retried automatically"),
         }
     }
 
@@ -62,12 +62,12 @@ impl StopNotice {
         provider: Option<&str>,
     ) -> Self {
         let title = match reason {
-            TurnStopReason::Interrupted => "Response interrupted",
-            TurnStopReason::Failure => "Response stopped: error",
-            TurnStopReason::Crash => "Response stopped: session crashed",
-            TurnStopReason::ProviderGuardrail => "Response stopped: provider guardrail",
-            TurnStopReason::LimitReached => "Response stopped: limit reached",
-            _ => "Response stopped",
+            TurnStopReason::Interrupted => crate::i18n::tr("Response interrupted"),
+            TurnStopReason::Failure => crate::i18n::tr("Response stopped: error"),
+            TurnStopReason::Crash => crate::i18n::tr("Response stopped: session crashed"),
+            TurnStopReason::ProviderGuardrail => crate::i18n::tr("Response stopped: provider guardrail"),
+            TurnStopReason::LimitReached => crate::i18n::tr("Response stopped: limit reached"),
+            _ => crate::i18n::tr("Response stopped"),
         };
         Self {
             title: title.into(),
@@ -82,9 +82,9 @@ impl StopNotice {
 
     pub(super) fn cancel_requested() -> Self {
         Self {
-            title: "Stop requested by you".into(),
+            title: crate::i18n::tr("Stop requested by you").into(),
             detail:
-                "You interrupted this response. Waiting for the runtime to confirm cancellation."
+                crate::i18n::tr("You interrupted this response. Waiting for the runtime to confirm cancellation.")
                     .into(),
             provider_stop_reason: None,
             failure: false,
@@ -98,15 +98,15 @@ impl StopNotice {
         let (reason, message) = match status {
             "cancelled" | "canceled" | "interrupted" => (
                 TurnStopReason::Interrupted,
-                "The runtime confirmed this response was interrupted.",
+                crate::i18n::tr("The runtime confirmed this response was interrupted."),
             ),
             "crashed" => (
                 TurnStopReason::Crash,
-                "The runtime reports that the session crashed. No further details were provided.",
+                crate::i18n::tr("The runtime reports that the session crashed. No further details were provided."),
             ),
             "error" | "failed" => (
                 TurnStopReason::Failure,
-                "The runtime reports that the response failed. No further details were provided.",
+                crate::i18n::tr("The runtime reports that the response failed. No further details were provided."),
             ),
             _ => return None,
         };
@@ -118,7 +118,7 @@ impl StopNotice {
 fn connection_lost_detail(reason: &str) -> String {
     let cause = crate::friendly_error::summarize(reason);
     if cause.starts_with("Lost connection") {
-        "The response may still be running.".into()
+        crate::i18n::tr("The response may still be running.").into()
     } else {
         format!("{cause} The response may still be running.")
     }
@@ -183,7 +183,7 @@ impl Panel {
                 && !*done
             {
                 *done = true;
-                *error = Some("Response stopped before the tool result was received.".into());
+                *error = Some(crate::i18n::tr("Response stopped before the tool result was received.").into());
             }
         }
         // Accounting can be appended by finish_response or replayed during
@@ -211,7 +211,7 @@ impl Panel {
         self.awaiting_reattach_history = true;
         if self.activity_active() || !self.pending_users.is_empty() {
             self.record_stop(StopNotice {
-                title: "Connection lost. Reconnecting…".into(),
+                title: crate::i18n::tr("Connection lost. Reconnecting…").into(),
                 detail: connection_lost_detail(reason),
                 provider_stop_reason: None,
                 failure: false,
@@ -277,7 +277,7 @@ impl Panel {
                 notice
                     .provider_stop_reason
                     .as_ref()
-                    .map(|reason| div().child(format!("Provider stop reason: {reason}"))),
+                    .map(|reason| div().child(crate::i18n::tr_fmt("Provider stop reason: {}", &[reason]))),
             )
             .into_any_element()
     }

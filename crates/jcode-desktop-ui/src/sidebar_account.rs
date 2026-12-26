@@ -79,16 +79,16 @@ impl JcodeAccount {
     fn title(&self, show_email: bool) -> String {
         match (&self.email, self.signed_in) {
             (Some(email), true) if show_email => email.clone(),
-            (_, true) => "Jcode account".into(),
-            _ => "Sign in to Jcode".into(),
+            (_, true) => crate::i18n::tr("Jcode account").into(),
+            _ => crate::i18n::tr("Sign in to Jcode").into(),
         }
     }
 
     fn detail(&self) -> String {
         match (self.signed_in, self.plan) {
-            (true, Some(plan)) => format!("{plan} plan"),
-            (true, None) => "Signed in".into(),
-            (false, _) => "Not signed in".into(),
+            (true, Some(plan)) => crate::i18n::tr_fmt("{} plan", &[plan]),
+            (true, None) => crate::i18n::tr("Signed in").into(),
+            (false, _) => crate::i18n::tr("Not signed in").into(),
         }
     }
 

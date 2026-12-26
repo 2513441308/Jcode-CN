@@ -3,7 +3,6 @@ use crate::ui_actions::OpenSettings;
 
 #[gpui::test]
 fn settings_language_rows_switch_language_and_refresh(cx: &mut gpui::TestAppContext) {
-    let _guard = crate::i18n::test_language_lock();
     let original = crate::i18n::active_language();
     crate::i18n::set_language(crate::config::Language::English);
     let (_workspace, vcx) = cx.add_window_view(|_, cx| {
@@ -32,7 +31,6 @@ fn settings_language_rows_switch_language_and_refresh(cx: &mut gpui::TestAppCont
 
 #[gpui::test]
 fn language_rows_are_visible_in_single_panel_settings(cx: &mut gpui::TestAppContext) {
-    let _guard = crate::i18n::test_language_lock();
     let original = crate::i18n::active_language();
     crate::i18n::set_language(crate::config::Language::English);
     let (workspace, vcx) = cx.add_window_view(|_, cx| {

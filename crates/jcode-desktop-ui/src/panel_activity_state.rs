@@ -87,10 +87,10 @@ pub(super) fn is_request_phase(phase: &str) -> bool {
 pub(super) fn phase_label(phase: &str) -> String {
     let phase = phase.replace('_', " ");
     match phase.as_str() {
-        "authenticating" => "Authenticating".into(),
-        "connecting" => "Connecting".into(),
-        "sending request" => "Sending request".into(),
-        "waiting for response" => "Waiting for model".into(),
+        "authenticating" => crate::i18n::tr("Authenticating").into(),
+        "connecting" => crate::i18n::tr("Connecting").into(),
+        "sending request" => crate::i18n::tr("Sending request").into(),
+        "waiting for response" => crate::i18n::tr("Waiting for model").into(),
         _ if phase.starts_with("retrying") => phase.replacen("retrying", "Retrying", 1),
         _ => phase,
     }

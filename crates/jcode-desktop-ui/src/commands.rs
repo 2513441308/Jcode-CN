@@ -267,7 +267,8 @@ pub(crate) fn registered_command(name: &str) -> Option<RegisteredCommand> {
 pub(crate) fn help_markdown() -> String {
     let mut help = String::from("**Commands**\n\n");
     for (name, description) in registered_command_entries() {
-        help.push_str(&format!("- `{name}` — {description}\n"));
+        help.push_str(&format!("- `{name}` — {}
+", crate::i18n::tr(description)));
     }
     help
 }
