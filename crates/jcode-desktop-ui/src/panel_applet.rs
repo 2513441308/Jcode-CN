@@ -27,7 +27,7 @@ impl Panel {
             .borrow()
             .instance(&instance)
             .map(|mounted| mounted.instance.document.title.clone())
-            .unwrap_or_else(|| "Applet".into());
+            .unwrap_or_else(|| crate::i18n::tr("Applet").into());
         let mut panel = Self::new(
             format!("{APPLET_PREFIX}{instance}"),
             Some(title),
@@ -123,7 +123,7 @@ impl Panel {
         let title = mounted
             .as_ref()
             .map(|mounted| mounted.instance.document.title.clone())
-            .unwrap_or_else(|| "Applet".into());
+            .unwrap_or_else(|| crate::i18n::tr("Applet").into());
         if self.title.as_ref() != title {
             self.title = title.clone().into();
         }

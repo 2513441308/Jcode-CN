@@ -170,6 +170,7 @@ pub const ZH_CN_TABLE: &[(&str, &str)] = &[
     ("All", "全部"),
     ("All changes", "全部更新"),
     ("Appending on a new line", "将追加到新行"),
+    ("Applet", "小程序"),
     ("Applets", "小程序"),
     ("Apply CSS", "应用 CSS"),
     ("Apply failed · proposed changes", "应用失败 · 建议变更"),
