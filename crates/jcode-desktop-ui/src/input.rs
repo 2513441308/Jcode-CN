@@ -631,7 +631,7 @@ impl PromptInput {
         });
         if !fresh {
             let personal = crate::example_prompts::for_dir(cx, self.working_dir.as_deref());
-            let prompts = motion::pick_prompts(&personal, state.seed).map(SharedString::from);
+            let prompts = motion::pick_display_prompts(&personal, state.seed).map(SharedString::from);
             if state
                 .prompts
                 .as_ref()
