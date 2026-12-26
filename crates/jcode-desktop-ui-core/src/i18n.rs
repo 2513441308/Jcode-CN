@@ -936,6 +936,7 @@ pub const ZH_CN_TABLE: &[(&str, &str)] = &[
     ("macOS, Linux, Windows and FreeBSD builds", "macOS、Linux、Windows 和 FreeBSD 构建"),
     ("move between strips", "在条带之间移动"),
     ("navigating back by hand", "手动导航返回"),
+    ("new chat", "新聊天"),
     ("open a session right of this one", "在右侧打开新会话"),
     ("orchestration", "编排"),
     ("pressing super-h or super-l repeatedly", "反复按 super-h 或 super-l"),

@@ -180,7 +180,7 @@ impl Workspace {
                     remotes::HeaderTooltip(
                         crate::i18n::tr_fmt(
                             "Sidebar sections · {}. Click to open or scroll to switch sections.",
-                            &[&label],
+                            &[crate::i18n::tr(label)],
                         )
                         .into(),
                     )
@@ -298,7 +298,7 @@ impl Workspace {
                             el.bg(Theme::global().HEADER_BG)
                                 .text_color(Theme::global().TEXT)
                         })
-                        .child(label)
+                        .child(crate::i18n::tr(label))
                         .on_mouse_down(
                             gpui::MouseButton::Left,
                             cx.listener(move |this, _, window, cx| {
@@ -328,7 +328,11 @@ impl Workspace {
                         el.bg(Theme::global().HEADER_BG)
                             .text_color(Theme::global().TEXT)
                     })
-                    .child(if label == "+" { "new chat" } else { label })
+                    .child(if label == "+" {
+                        crate::i18n::tr("new chat")
+                    } else {
+                        crate::i18n::tr(label)
+                    })
                     // Fire on click, not mouse-down: the pop-out sits over the
                     // canvas, and closing it mid-press would hand the mouse-up
                     // to the panel underneath, refocusing it.
