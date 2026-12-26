@@ -109,7 +109,7 @@ fn run<T>(operation: impl std::future::Future<Output = T>) -> Result<T, String> 
         .enable_all()
         .build()
         .map(|runtime| runtime.block_on(operation))
-        .map_err(|_| "Could not start a network request. Please try again.".to_string())
+        .map_err(|_| crate::i18n::tr("Could not start a network request. Please try again.").to_string())
 }
 
 fn client() -> Result<reqwest::Client, String> {
@@ -123,7 +123,7 @@ fn credentials() -> Result<(String, String), String> {
     let key = subscription::configured_api_key()
         .map(|key| key.trim().to_owned())
         .filter(|key| !key.is_empty())
-        .ok_or_else(|| "You are signed out. Sign in to manage your account.".to_string())?;
+        .ok_or_else(|| crate::i18n::tr("You are signed out. Sign in to manage your account.").to_string())?;
     Ok((api::configured_api_base(), key))
 }
 
@@ -132,24 +132,24 @@ const SIGN_IN_EXPIRED: &str = "Your Jcode sign-in has expired.";
 
 fn describe(error: AccountApiError) -> String {
     match error {
-        AccountApiError::Unauthorized => SIGN_IN_EXPIRED.into(),
-        AccountApiError::Offline(_) => "Could not reach Jcode. Check your connection.".into(),
+        AccountApiError::Unauthorized => crate::i18n::tr(SIGN_IN_EXPIRED).into(),
+        AccountApiError::Offline(_) => crate::i18n::tr("Could not reach Jcode. Check your connection.").into(),
         AccountApiError::Http {
             code: Some(code), ..
         } if code == "no_billing_account" => {
-            "No billing is set up yet. Choose a plan first.".into()
+            crate::i18n::tr("No billing is set up yet. Choose a plan first.").into()
         }
         AccountApiError::Http {
             code: Some(code), ..
-        } if code == "invalid_hard_cap" => "That limit is not allowed.".into(),
+        } if code == "invalid_hard_cap" => crate::i18n::tr("That limit is not allowed.").into(),
         AccountApiError::Http {
             code: Some(code), ..
         } if code == "already_activated" => {
-            "You already have a plan. Pick a new one to switch.".into()
+            crate::i18n::tr("You already have a plan. Pick a new one to switch.").into()
         }
         AccountApiError::Http {
             code: Some(code), ..
-        } if code == "not_subscribed" => "Choose a plan to subscribe first.".into(),
+        } if code == "not_subscribed" => crate::i18n::tr("Choose a plan to subscribe first.").into(),
         other => other.to_string(),
     }
 }
@@ -175,7 +175,10 @@ fn load_snapshot() -> Result<Snapshot, String> {
 }
 
 fn checkout_notice(plan_usd: u64) -> String {
-    format!("Finish the ${plan_usd}/month plan in your browser. This updates by itself.")
+    crate::i18n::tr_fmt(
+        "Finish the ${}/month plan in your browser. This updates by itself.",
+        &[&plan_usd.to_string()],
+    )
 }
 
 /// "Nov 1" from an RFC 3339 timestamp. Falls back to nothing on bad input.
@@ -210,8 +213,11 @@ impl Snapshot {
 
     fn usage_line(&self) -> String {
         match self.spend() {
-            (used, Some(limit)) => format!("{} of {} limit", dollars(used), dollars(limit)),
-            (used, None) => format!("{} used", dollars(used)),
+            (used, Some(limit)) => crate::i18n::tr_fmt(
+                "{} of {} limit",
+                &[&dollars(used), &dollars(limit)],
+            ),
+            (used, None) => crate::i18n::tr_fmt("{} used", &[&dollars(used)]),
         }
     }
 
@@ -227,9 +233,9 @@ impl Snapshot {
         let date = short_date(billing.period.resets_at.as_deref()?)?;
         let credit = billing.promotional_credit_usd();
         Some(if credit > 0.0 {
-            format!("Resets {date} · {} credit left", dollars(credit))
+            crate::i18n::tr_fmt("Resets {} · {} credit left", &[&date, &dollars(credit)])
         } else {
-            format!("Resets {date}")
+            crate::i18n::tr_fmt("Resets {}", &[&date])
         })
     }
 
@@ -257,16 +263,16 @@ impl Snapshot {
 
     fn plan_label(&self) -> String {
         match (self.plan_usd(), self.plan) {
-            (Some(usd), _) => format!("${usd}/month plan"),
-            (None, Some(tier)) => format!("{tier} plan"),
-            (None, None) => "No plan yet".into(),
+            (Some(usd), _) => crate::i18n::tr_fmt("${}/month plan", &[&usd.to_string()]),
+            (None, Some(tier)) => crate::i18n::tr_fmt("{} plan", &[tier]),
+            (None, None) => crate::i18n::tr("No plan yet").into(),
         }
     }
 }
 
 impl State {
     fn fail(&mut self, error: String) {
-        self.needs_sign_in = error == SIGN_IN_EXPIRED;
+        self.needs_sign_in = error == SIGN_IN_EXPIRED || error == crate::i18n::tr(SIGN_IN_EXPIRED);
         self.error = Some(error);
     }
 }
@@ -360,7 +366,7 @@ impl Workspace {
                         if let Some(snapshot) = menu.snapshot.as_mut() {
                             snapshot.billing = Some(billing);
                         }
-                        menu.notice = Some(format!("Monthly limit set to ${dollars_limit}"));
+                        menu.notice = Some(crate::i18n::tr_fmt("Monthly limit set to ${}", &[&dollars_limit.to_string()]));
                     }
                     Err(error) => menu.fail(error),
                 }
@@ -410,7 +416,7 @@ impl Workspace {
                 billing.plan_usd = Some(plan_usd);
                 billing.monthly_hard_cap_cents = plan_usd * 1_000;
             }
-            self.account_menu.notice = Some(format!("Switched to ${plan_usd}/month"));
+            self.account_menu.notice = Some(crate::i18n::tr_fmt("Switched to ${}/month", &[&plan_usd.to_string()]));
             cx.notify();
             return;
         }
@@ -434,7 +440,7 @@ impl Workspace {
                             ""
                         };
                         this.account_menu.notice =
-                            Some(format!("Switched to ${}/month{when}", change.plan_usd));
+                            Some(crate::i18n::tr_fmt("Switched to ${}/month{}", &[&change.plan_usd.to_string(), &when]));
                         this.refresh_account_menu(cx);
                     }
                     Err(error) => this.account_menu.fail(error),
@@ -503,7 +509,7 @@ impl Workspace {
                             menu.snapshot = Some(snapshot);
                             menu.awaiting_checkout = None;
                             menu.error = None;
-                            menu.notice = Some(format!("You're on the ${plan}/month plan"));
+                            menu.notice = Some(crate::i18n::tr_fmt("You're on the ${}/month plan", &[&plan.to_string()]));
                             sidebar_account::JcodeAccount::invalidate();
                             accounts::request_refresh();
                             cx.notify();
@@ -519,7 +525,7 @@ impl Workspace {
             let _ = this.update(cx, |this, cx| {
                 if this.account_menu.awaiting_checkout.take().is_some() {
                     this.account_menu.notice =
-                        Some("Checkout not finished yet. Tap a plan to try again.".into());
+                        Some(crate::i18n::tr("Checkout not finished yet. Tap a plan to try again.").into());
                     cx.notify();
                 }
             });
@@ -564,7 +570,7 @@ impl Workspace {
                 match result {
                     Ok(url) => {
                         cx.open_url(&url);
-                        this.account_menu.notice = Some("Billing opened in your browser".into());
+                        this.account_menu.notice = Some(crate::i18n::tr("Billing opened in your browser").into());
                     }
                     Err(error) => this.account_menu.fail(error),
                 }
@@ -601,15 +607,15 @@ impl Workspace {
                         menu.snapshot = None;
                         this.status = match outcome {
                             api::SignOutOutcome::LocalOnly(_) => {
-                                "Signed out on this computer. The key could not be revoked online."
+                                crate::i18n::tr("Signed out on this computer. The key could not be revoked online.")
                                     .into()
                             }
-                            _ => "Signed out of Jcode".into(),
+                            _ => crate::i18n::tr("Signed out of Jcode").into(),
                         };
                         sidebar_account::JcodeAccount::invalidate();
                         accounts::request_refresh();
                     }
-                    Err(error) => menu.error = Some(format!("Could not sign out: {error}")),
+                    Err(error) => menu.error = Some(crate::i18n::tr_fmt("Could not sign out: {}", &[&error])),
                 }
                 cx.notify();
             });
@@ -718,9 +724,9 @@ impl Workspace {
             None => div()
                 .text_color(theme.TEXT_DIM)
                 .child(if menu.busy == Some(Busy::Loading) {
-                    "Loading account…"
+                    crate::i18n::tr("Loading account…")
                 } else {
-                    "Account details unavailable"
+                    crate::i18n::tr("Account details unavailable")
                 }),
         });
 
@@ -765,16 +771,17 @@ impl Workspace {
                 );
             }
             let heading = if current.is_some() {
-                "Plan · per month"
+                crate::i18n::tr("Plan · per month")
             } else {
-                "Upgrade · per month"
+                crate::i18n::tr("Upgrade · per month")
             };
             let hint = match (menu.confirm_plan, current) {
-                (Some(next), Some(_)) => Some(format!(
-                    "Tap ${next} again to switch. Your card on file is used from the next bill."
+                (Some(next), Some(_)) => Some(crate::i18n::tr_fmt(
+                    "Tap ${} again to switch. Your card on file is used from the next bill.",
+                    &[&next.to_string()],
                 )),
                 (_, None) if menu.awaiting_checkout.is_none() => {
-                    Some("Each $10 includes $20 of usage. Pay with Link or a saved card.".into())
+                    Some(crate::i18n::tr("Each $10 includes $20 of usage. Pay with Link or a saved card.").into())
                 }
                 _ => None,
             };
@@ -880,7 +887,7 @@ impl Workspace {
         let mut actions = div().flex().flex_col().gap_1();
         if menu.needs_sign_in {
             actions = actions.child(
-                action("account-menu-sign-in-again", "Sign in again".into(), false)
+                action("account-menu-sign-in-again", crate::i18n::tr("Sign in again").into(), false)
                     .on_click(cx.listener(|this, _, window, cx| this.sign_in_again(window, cx))),
             );
         }
@@ -891,9 +898,9 @@ impl Workspace {
                         action(
                             "account-menu-billing",
                             if busy == Some(Busy::Portal) {
-                                "Opening billing…".into()
+                                crate::i18n::tr("Opening billing…").into()
                             } else {
-                                "Payment & invoices ↗".into()
+                                crate::i18n::tr("Payment & invoices ↗").into()
                             },
                             false,
                         )
@@ -904,9 +911,9 @@ impl Workspace {
                     action(
                         "account-menu-refresh",
                         if busy == Some(Busy::Loading) {
-                            "Refreshing…".into()
+                            crate::i18n::tr("Refreshing…").into()
                         } else {
-                            "Refresh".into()
+                            crate::i18n::tr("Refresh").into()
                         },
                         false,
                     )
@@ -916,9 +923,9 @@ impl Workspace {
                     action(
                         "account-menu-sign-out",
                         match (busy, menu.confirm_sign_out) {
-                            (Some(Busy::SigningOut), _) => "Signing out…".into(),
-                            (_, true) => "Confirm sign out".into(),
-                            _ => "Sign out".into(),
+                            (Some(Busy::SigningOut), _) => crate::i18n::tr("Signing out…").into(),
+                            (_, true) => crate::i18n::tr("Confirm sign out").into(),
+                            _ => crate::i18n::tr("Sign out").into(),
                         },
                         true,
                     )
