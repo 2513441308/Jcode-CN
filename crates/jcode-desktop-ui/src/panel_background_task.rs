@@ -37,9 +37,9 @@ pub(super) fn render(
     let details = format!(
         "{label}\n{}\n{summary}",
         if done {
-            "Finished"
+            crate::i18n::tr("Finished")
         } else {
-            "Running in background"
+            crate::i18n::tr("Running in background")
         }
     );
     div()
@@ -185,7 +185,7 @@ fn completed_card(
                 .text_size(px(10.0))
                 .font_family(theme.FONT_MONO)
                 .text_color(theme.TEXT_FAINT)
-                .child(format!("Background task · {task_id}")),
+                .child(crate::i18n::tr_fmt("Background task · {}", &[task_id])),
         )
 }
 

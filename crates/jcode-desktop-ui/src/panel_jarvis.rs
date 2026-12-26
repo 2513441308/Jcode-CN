@@ -172,13 +172,13 @@ impl Panel {
     fn start_jarvis(&mut self, cx: &mut Context<Self>) {
         if !self.supports_voice() {
             self.items
-                .push(Item::Error("Jarvis mode needs a chat session.".into()));
+                .push(Item::Error(crate::i18n::tr("Jarvis mode needs a chat session.").into()));
             cx.notify();
             return;
         }
         if self.preview_state.is_some() || crate::harness::screenshot_mode() {
             self.items.push(Item::Error(
-                "Microphone access is disabled in offline previews.".into(),
+                crate::i18n::tr("Microphone access is disabled in offline previews.").into(),
             ));
             cx.notify();
             return;
@@ -188,7 +188,7 @@ impl Panel {
         }
         let Some(key) = jcode_voice::nari_api_key() else {
             self.items.push(Item::Error(
-                "Jarvis mode needs Nari speech recognition. Sign in to Nari in Accounts first."
+                crate::i18n::tr("Jarvis mode needs Nari speech recognition. Sign in to Nari in Accounts first.")
                     .into(),
             ));
             cx.notify();
@@ -210,7 +210,7 @@ impl Panel {
             Ok(recording) => recording,
             Err(error) => {
                 self.items
-                    .push(Item::Error(format!("Jarvis could not start: {error}")));
+                    .push(Item::Error(crate::i18n::tr_fmt("Jarvis could not start: {}", &[&error.to_string()])));
                 cx.notify();
                 return;
             }
@@ -333,9 +333,9 @@ impl Panel {
                 .session
                 .take()
                 .and_then(|session| session.error.clone());
-            self.items.push(Item::Error(format!(
+            self.items.push(Item::Error(crate::i18n::tr_fmt(
                 "Jarvis stopped listening{}",
-                error.map_or(".".into(), |e| format!(": {e}"))
+                &[&error.map_or(".".to_string(), |e| format!(": {e}"))],
             )));
             cx.notify();
             return false;
@@ -352,16 +352,16 @@ impl Panel {
         let (status, color) = if let Some(error) = &session.error {
             (error.clone(), theme.ERROR)
         } else if speaking {
-            ("Jarvis speaking".into(), theme.ACCENT)
+            (crate::i18n::tr("Jarvis speaking").into(), theme.ACCENT)
         } else if session.reply.is_some() {
-            ("Jarvis working".into(), theme.ACCENT)
+            (crate::i18n::tr("Jarvis working").into(), theme.ACCENT)
         } else {
             match session.heard {
-                None | Some(Heard::Starting) => ("Jarvis starting…".into(), theme.TEXT_DIM),
-                Some(Heard::Speaking) => ("Jarvis hearing you".into(), theme.ACCENT),
-                Some(Heard::Transcribing) => ("Jarvis transcribing".into(), theme.ACCENT),
-                Some(Heard::Suppressed) => ("Jarvis paused".into(), theme.TEXT_DIM),
-                Some(Heard::Listening) => ("Jarvis listening".into(), theme.OK),
+                None | Some(Heard::Starting) => (crate::i18n::tr("Jarvis starting…").into(), theme.TEXT_DIM),
+                Some(Heard::Speaking) => (crate::i18n::tr("Jarvis hearing you").into(), theme.ACCENT),
+                Some(Heard::Transcribing) => (crate::i18n::tr("Jarvis transcribing").into(), theme.ACCENT),
+                Some(Heard::Suppressed) => (crate::i18n::tr("Jarvis paused").into(), theme.TEXT_DIM),
+                Some(Heard::Listening) => (crate::i18n::tr("Jarvis listening").into(), theme.OK),
             }
         };
         let level = session.level.clamp(0., 1.);
