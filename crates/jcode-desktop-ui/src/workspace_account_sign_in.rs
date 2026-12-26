@@ -1519,7 +1519,7 @@ impl Workspace {
                         .rounded_full()
                         .bg(theme.OK.opacity(0.12))
                         .text_color(theme.OK)
-                        .child(account.status_label()),
+                        .child(crate::i18n::tr(account.status_label())),
                 ));
             }
             section = section.child(list);

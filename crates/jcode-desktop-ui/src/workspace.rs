@@ -7067,9 +7067,9 @@ impl Workspace {
                         .text_size(px(10.0))
                         .text_color(Theme::global().TEXT_DIM)
                         .child(if available {
-                            "Connected"
+                            crate::i18n::tr("Connected")
                         } else {
-                            "Not connected"
+                            crate::i18n::tr("Not connected")
                         }),
                 );
                 previous_availability = Some(available);
@@ -7140,7 +7140,7 @@ impl Workspace {
                         } else {
                             Theme::global().TEXT_DIM
                         })
-                        .child(account.status_label()),
+                        .child(crate::i18n::tr(account.status_label())),
                 );
 
             if available && !account.limits.is_empty() {
@@ -7220,9 +7220,10 @@ impl Workspace {
                 let has_resets = !resets.is_empty();
                 let mut pills = div().mt(px(3.0)).flex().flex_wrap().gap(px(4.0));
                 for (reset_index, reset) in resets.into_iter().enumerate() {
+                    let pill = crate::i18n::tr_dynamic(&reset.pill_label()).to_owned();
                     let label = match (&reset.account_label, many) {
-                        (Some(login), true) => format!("{} · {login}", reset.pill_label()),
-                        _ => reset.pill_label(),
+                        (Some(login), true) => format!("{pill} · {login}"),
+                        _ => pill,
                     };
                     pills = pills.child(
                         div()
@@ -7336,8 +7337,10 @@ impl Workspace {
                     let amount =
                         |period| report.period_amount(period).unwrap_or_else(|| "n/a".into());
                     // Estimates: the tooltip carries the caveat, not the row.
-                    let summary =
-                        format!("today {} · total {}", amount("Today"), amount("Lifetime"));
+                    let summary = crate::i18n::tr_fmt(
+                        "today {} · total {}",
+                        &[&amount("Today"), &amount("Lifetime")],
+                    );
                     let label = report.account_label.clone().filter(|_| many);
                     history = history.child(
                         div()
