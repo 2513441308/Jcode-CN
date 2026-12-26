@@ -142,13 +142,13 @@ impl Panel {
                                     image
                                         .label
                                         .clone()
-                                        .unwrap_or_else(|| "Image preview".into()),
+                                        .unwrap_or_else(|| crate::i18n::tr("Image preview").into()),
                                 ),
                         )
                         .children(
                             [
                                 ("image-preview-zoom-out", "−", -0.5),
-                                ("image-preview-fit", "Fit", 0.0),
+                                ("image-preview-fit", crate::i18n::tr("Fit"), 0.0),
                                 ("image-preview-zoom-in", "+", 0.5),
                             ]
                             .into_iter()
