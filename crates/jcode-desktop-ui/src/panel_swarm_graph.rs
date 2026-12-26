@@ -352,7 +352,7 @@ impl Graph {
                             })
                             .when(!ready, |button| {
                                 button.tooltip(|_, cx| {
-                                    cx.new(|_| MeterTooltip("Waiting for swarm activity".into()))
+                                    cx.new(|_| MeterTooltip(crate::i18n::tr("Waiting for swarm activity").into()))
                                         .into()
                                 })
                             }),

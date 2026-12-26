@@ -64,7 +64,7 @@ pub(crate) fn step(
 
 /// Friendly name for status copy, e.g. `xhigh` reads `xHigh`.
 pub(crate) fn label(effort: &str) -> &str {
-    match effort {
+    let label = match effort {
         "none" => "None",
         "minimal" => "Minimal",
         "low" => "Low",
@@ -74,8 +74,9 @@ pub(crate) fn label(effort: &str) -> &str {
         "max" => "Max",
         "swarm" => "Swarm",
         "swarm-deep" => "Swarm Deep",
-        other => other,
-    }
+        other => return other,
+    };
+    crate::i18n::tr(label)
 }
 
 /// The configured effort chords in GPUI syntax, `(increase, decrease)`.

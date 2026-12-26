@@ -97,11 +97,11 @@ impl Panel {
         } else if rows.is_empty() {
             body = body.child(
                 if state.status_loading || state.accounts.accounts.is_none() {
-                    "Loading providers…"
+                    crate::i18n::tr("Loading providers…")
                 } else if query.trim().is_empty() {
-                    "No connected providers. Add a sign-in in Accounts first."
+                    crate::i18n::tr("No connected providers. Add a sign-in in Accounts first.")
                 } else {
-                    "No matching providers."
+                    crate::i18n::tr("No matching providers.")
                 },
             );
         } else {
@@ -142,7 +142,7 @@ impl Panel {
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .child(crate::i18n::tr("Select provider")),
                         )
-                        .child(login_button("provider-picker-close", "Close").on_click(
+                        .child(login_button("provider-picker-close", crate::i18n::tr("Close")).on_click(
                             cx.listener(|this, _, window, cx| {
                                 this.close_login_picker(cx);
                                 this.focus_input(window, cx);

@@ -123,7 +123,7 @@ impl State {
             return (
                 Project {
                     key: OTHER.into(),
-                    label: "No directory".into(),
+                    label: crate::i18n::tr("No directory").into(),
                     location: None,
                 },
                 None,
@@ -235,12 +235,14 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> gpui::AnyElement {
         let theme = Theme::global();
-        let tooltip = format!(
+        let tooltip = crate::i18n::tr_fmt(
             "{} {} · {} session{}",
-            if collapsed { "Expand" } else { "Collapse" },
-            project.location.as_deref().unwrap_or(&project.label),
-            count,
-            if count == 1 { "" } else { "s" },
+            &[
+                if collapsed { crate::i18n::tr("Expand") } else { crate::i18n::tr("Collapse") },
+                project.location.as_deref().unwrap_or(&project.label),
+                &count.to_string(),
+                if count == 1 { "" } else { "s" },
+            ],
         );
         let key = project.key.clone();
         // Only local directories can host a new thread or worktree from here.
@@ -334,7 +336,7 @@ impl Workspace {
                     actions = actions.child(
                         sidebar_worktrees::header_action(
                             format!("sidebar-project-worktree-{index}").into(),
-                            "New worktree: start a branch in its own checkout",
+                            crate::i18n::tr("New worktree: start a branch in its own checkout"),
                             sidebar_worktrees::icon(sidebar_worktrees::BRANCH_ICON, 11.0),
                             true,
                             group,
@@ -354,7 +356,7 @@ impl Workspace {
                     actions = actions.child(
                         sidebar_worktrees::header_action(
                             format!("sidebar-project-new-{index}").into(),
-                            "New thread in this project",
+                            crate::i18n::tr("New thread in this project"),
                             div().child("+").into_any_element(),
                             true,
                             group,
@@ -391,14 +393,14 @@ impl Workspace {
                 format!(
                     "{} · {}",
                     if checkout.linked {
-                        "Worktree"
+                        crate::i18n::tr("Worktree")
                     } else {
-                        "Main checkout"
+                        crate::i18n::tr("Main checkout")
                     },
                     compact_working_dir(&checkout.path)
                 ),
             ),
-            None => ("Outside Git".into(), "Threads outside any checkout".into()),
+            None => (crate::i18n::tr("Outside Git").into(), crate::i18n::tr("Threads outside any checkout").into()),
         };
         let path = checkout.map(|checkout| checkout.path.clone());
         div()
@@ -454,7 +456,7 @@ impl Workspace {
                     sidebar_worktrees::hover_actions(group, 4.0).child(
                         sidebar_worktrees::header_action(
                             format!("sidebar-checkout-new-{index}").into(),
-                            "New thread on this branch",
+                            crate::i18n::tr("New thread on this branch"),
                             div().child("+").into_any_element(),
                             true,
                             group,

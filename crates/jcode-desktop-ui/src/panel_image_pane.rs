@@ -57,7 +57,7 @@ impl Panel {
             .when(self.image_pane_open, |el| el.bg(theme.ACCENT_DIM))
             .hover(|el| el.bg(theme.QUOTE_BG))
             .tooltip(|_, cx| {
-                cx.new(|_| super::usage::MeterTooltip("Session images".into()))
+                cx.new(|_| super::usage::MeterTooltip(crate::i18n::tr("Session images").into()))
                     .into()
             })
             .child(
@@ -83,7 +83,7 @@ impl Panel {
         let label = image
             .label
             .clone()
-            .unwrap_or_else(|| "Image attachment".into());
+            .unwrap_or_else(|| crate::i18n::tr("Image attachment").into());
         div()
             .id(("transcript-image-link", index))
             .debug_selector(move || format!("transcript-image-link-{index}"))

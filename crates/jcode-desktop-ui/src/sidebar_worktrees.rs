@@ -135,7 +135,7 @@ impl Workspace {
         let input = cx.new(|cx| {
             PromptInput::new(
                 cx,
-                "New branch name, e.g. feature/search",
+                crate::i18n::tr("New branch name, e.g. feature/search"),
                 move |branch, _, _, app| {
                     let _ = weak.update(app, |this, cx| this.create_worktree(&branch, cx));
                 },
@@ -172,7 +172,7 @@ impl Workspace {
         };
         let branch = branch.trim().to_owned();
         if branch.is_empty() {
-            self.worktrees.error = Some("Enter a new branch name.".into());
+            self.worktrees.error = Some(crate::i18n::tr("Enter a new branch name.").into());
             cx.notify();
             return;
         }
@@ -245,9 +245,9 @@ impl Workspace {
                         .text_color(Theme::global().TEXT_DIM)
                         .child(icon(BRANCH_ICON, 12.0))
                         .child(if self.worktrees.creating {
-                            format!("Creating worktree in {origin}…")
+                            crate::i18n::tr_fmt("Creating worktree in {}…", &[&origin])
                         } else {
-                            format!("New worktree in {origin}")
+                            crate::i18n::tr_fmt("New worktree in {}", &[&origin])
                         }),
                 )
                 .child(input)
@@ -273,8 +273,8 @@ impl Workspace {
     pub(super) fn render_sidebar_quick_actions(&self, cx: &mut Context<Self>) -> gpui::AnyElement {
         let pill = |id: &'static str, label: &'static str, glyph: gpui::AnyElement| {
             let tip = match id {
-                "sidebar-open-project" => "Open a project folder",
-                _ => "New thread in the default directory",
+                "sidebar-open-project" => crate::i18n::tr("Open a project folder"),
+                _ => crate::i18n::tr("New thread in the default directory"),
             };
             div()
                 .id(id)
@@ -350,7 +350,7 @@ impl Workspace {
                     .bg(Theme::global().TOOL_BG)
                     .hover(|el| el.bg(Theme::global().PANEL_BG))
                     .tooltip(|_, cx| {
-                        cx.new(|_| remotes::HeaderTooltip("Hide sidebar (Ctrl+B)".into()))
+                        cx.new(|_| remotes::HeaderTooltip(crate::i18n::tr("Hide sidebar (Ctrl+B)").into()))
                             .into()
                     })
                     .child(icon(HIDE_SIDEBAR_ICON, 14.0))

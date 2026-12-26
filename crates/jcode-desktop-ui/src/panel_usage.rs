@@ -48,7 +48,7 @@ impl Render for LimitsTooltip {
                 div()
                     .max_w(px(320.))
                     .text_color(theme.TEXT_DIM)
-                    .child(format!("Usage limits unavailable because {reason}."))
+                    .child(crate::i18n::tr_fmt("Usage limits unavailable because {}.", &[reason]))
                     .into_any_element(),
             ],
             LimitsSummary::Limits(limits) => limits
@@ -127,7 +127,7 @@ fn limit_row(index: usize, limit: &UsageLimit, theme: &Theme) -> gpui::AnyElemen
             div()
                 .text_size(px(10.))
                 .text_color(theme.TEXT_FAINT)
-                .child(format!("Resets in {reset}"))
+                .child(crate::i18n::tr_fmt("Resets in {}", &[reset]))
         }))
         .into_any_element()
 }
@@ -359,8 +359,8 @@ impl Panel {
         // Unknown usage shows only the empty ring, never a placeholder dash.
         let label = percent.map(|percent| format!("{:.0}%", percent.min(100.)));
         let detail = context_usage_label(self.model.as_deref(), self.context_tokens)
-            .map(|label| format!("Context window: {label}. Model capacity is an estimate. Usage reflects the latest reported request."))
-            .unwrap_or_else(|| "Context usage is not reported yet.".into());
+            .map(|label| crate::i18n::tr_fmt("Context window: {}. Model capacity is an estimate. Usage reflects the latest reported request.", &[&label]))
+            .unwrap_or_else(|| crate::i18n::tr("Context usage is not reported yet.").into());
         Some(
             div()
                 .id("panel-context-meter")

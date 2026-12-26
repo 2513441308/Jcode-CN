@@ -27,11 +27,16 @@ pub(super) enum Activity {
 
 impl Activity {
     pub(super) fn from_status_line(status: &str) -> Self {
-        match status {
-            "Thinking" => Self::Thinking,
-            "Responding" => Self::Responding,
-            "Running tools" => Self::RunningTools,
-            _ => Self::Working,
+        // `status_line()` is localized, so match both the English copy and its
+        // active translation to keep the orb state correct in every language.
+        if status == "Thinking" || status == crate::i18n::tr("Thinking") {
+            Self::Thinking
+        } else if status == "Responding" || status == crate::i18n::tr("Responding") {
+            Self::Responding
+        } else if status == "Running tools" || status == crate::i18n::tr("Running tools") {
+            Self::RunningTools
+        } else {
+            Self::Working
         }
     }
 

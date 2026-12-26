@@ -175,13 +175,13 @@ impl Workspace {
             .tooltip(move |_, cx| {
                 cx.new(|_| {
                     live_tabs::TabTooltip(
-                        format!(
+                        crate::i18n::tr_fmt(
                             "{}\nClick to check for updates",
-                            if detail == label {
+                            &[&if detail == label {
                                 label.clone()
                             } else {
                                 format!("{label}\n{detail}")
-                            }
+                            }],
                         )
                         .into(),
                     )

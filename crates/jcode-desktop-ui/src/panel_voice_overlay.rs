@@ -181,7 +181,7 @@ impl Panel {
                         .bg(theme.ACCENT.opacity(0.15))
                         .hover(|el| el.bg(theme.ACCENT.opacity(0.3)))
                         .tooltip(|_, cx| {
-                            cx.new(|_| VoiceTooltip("Stop and send transcription".into()))
+                            cx.new(|_| VoiceTooltip(crate::i18n::tr("Stop and send transcription").into()))
                                 .into()
                         })
                         .on_click(cx.listener(|panel, _, _, cx| {
@@ -206,7 +206,7 @@ impl Panel {
                         .text_color(theme.TEXT_DIM)
                         .hover(|el| el.bg(theme.ACCENT_DIM).text_color(theme.TEXT))
                         .tooltip(|_, cx| {
-                            cx.new(|_| VoiceTooltip("Dismiss or cancel voice request".into()))
+                            cx.new(|_| VoiceTooltip(crate::i18n::tr("Dismiss or cancel voice request").into()))
                                 .into()
                         })
                         .on_click(cx.listener(|panel, _, _, cx| {

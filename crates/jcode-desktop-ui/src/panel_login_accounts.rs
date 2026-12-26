@@ -255,9 +255,9 @@ pub(super) fn build_rows(
                         .iter()
                         .any(|(key, value)| key == "Session resets" && value == "Not eligible")
                 }) {
-                    "Resets not eligible".to_owned()
+                    crate::i18n::tr("Resets not eligible").to_owned()
                 } else {
-                    "Reset availability unavailable".to_owned()
+                    crate::i18n::tr("Reset availability unavailable").to_owned()
                 }
             });
             AccountRow {
@@ -576,15 +576,15 @@ fn icon_reset(color: gpui::Rgba) -> gpui::Div {
 /// Caption for a login's banked resets, e.g. "2 resets banked".
 pub(super) fn banked_reset_label(reset: &BankedReset) -> String {
     match (reset.provider, reset.available_count) {
-        (ResetProvider::OpenAi, 1) => "1 reset banked".into(),
-        (ResetProvider::OpenAi, n) if n > 1 => format!("{n} resets banked"),
-        (ResetProvider::Claude, n) if n > 0 => "Session reset ready".into(),
+        (ResetProvider::OpenAi, 1) => crate::i18n::tr("1 reset banked").into(),
+        (ResetProvider::OpenAi, n) if n > 1 => crate::i18n::tr_fmt("{} resets banked", &[&n.to_string()]),
+        (ResetProvider::Claude, n) if n > 0 => crate::i18n::tr("Session reset ready").into(),
         _ => match reset.next_available_at.as_deref() {
-            Some(at) => format!(
+            Some(at) => crate::i18n::tr_fmt(
                 "0 banked resets · next in {}",
-                jcode_base::usage::format_reset_time(at)
+                &[&jcode_base::usage::format_reset_time(at)],
             ),
-            None => "0 banked resets".into(),
+            None => crate::i18n::tr("0 banked resets").into(),
         },
     }
 }
@@ -786,11 +786,11 @@ impl Panel {
             .as_ref()
             .is_some_and(|state| state.selection_only);
         if row.active && !selecting {
-            name_line = name_line.child(chip("In use", theme.ACCENT));
+            name_line = name_line.child(chip(crate::i18n::tr("In use"), theme.ACCENT));
         }
         if !selecting && self.is_default_account(&row.key, position) {
             name_line = name_line.child(
-                chip("Default", theme.ACCENT).debug_selector(|| "login-default-account".into()),
+                chip(crate::i18n::tr("Default"), theme.ACCENT).debug_selector(|| "login-default-account".into()),
             );
         }
         if let Some(plan) = &row.plan {
@@ -909,7 +909,7 @@ impl Panel {
                     .tooltip(|_, cx| {
                         cx.new(|_| {
                             super::usage::MeterTooltip(
-                                "Drag to reorder or move between Auto-switch and Manual".into(),
+                                crate::i18n::tr("Drag to reorder or move between Auto-switch and Manual").into(),
                             )
                         })
                         .into()
@@ -1141,7 +1141,7 @@ impl Panel {
                                     .text_size(px(13.))
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .text_color(theme.TEXT)
-                                    .child(title),
+                                    .child(crate::i18n::tr(title)),
                             )
                             .child(chip(rows.len().to_string(), theme.TEXT_DIM)),
                     )
@@ -1149,7 +1149,7 @@ impl Panel {
                         div()
                             .text_size(px(11.))
                             .text_color(theme.TEXT_DIM)
-                            .child(hint),
+                            .child(crate::i18n::tr(hint)),
                     ),
             );
         if rows.is_empty() {

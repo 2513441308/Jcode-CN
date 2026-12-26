@@ -115,19 +115,21 @@ fn recovery_kind(message: &str) -> RecoveryKind {
 // command-by-command rewrite. Copy details retains the complete original.
 pub(super) fn native_error_message(message: &str) -> String {
     if let Some(offer) = jcode_base::provider::parse_failover_prompt_message(message) {
-        return format!(
+        return crate::i18n::tr_fmt(
             "{} is unavailable. Switching to {} would resend about {} input tokens (~{} characters). Choose model to review and confirm a route. No model has been switched.",
-            offer.from_label,
-            offer.to_label,
-            offer.estimated_input_tokens,
-            offer.estimated_input_chars,
+            &[
+                &offer.from_label,
+                &offer.to_label,
+                &offer.estimated_input_tokens.to_string(),
+                &offer.estimated_input_chars.to_string(),
+            ],
         );
     }
     match recovery_kind(message) {
-        RecoveryKind::AccessCheck => "The provider couldn't verify model access. Your model hasn't changed. Try again shortly.",
-        RecoveryKind::Auth => "Account authentication failed. Log in again or choose another model.",
-        RecoveryKind::Model => "This model is unavailable for the current account. Choose another model.",
-        RecoveryKind::Quota => "The provider's usage or rate limit was reached. Choose another model or log in to a different account.",
+        RecoveryKind::AccessCheck => crate::i18n::tr("The provider couldn't verify model access. Your model hasn't changed. Try again shortly."),
+        RecoveryKind::Auth => crate::i18n::tr("Account authentication failed. Log in again or choose another model."),
+        RecoveryKind::Model => crate::i18n::tr("This model is unavailable for the current account. Choose another model."),
+        RecoveryKind::Quota => crate::i18n::tr("The provider's usage or rate limit was reached. Choose another model or log in to a different account."),
         RecoveryKind::Failover => unreachable!("parsed above"),
         RecoveryKind::Other => return crate::friendly_error::summarize(message),
     }.to_string()
@@ -135,7 +137,7 @@ pub(super) fn native_error_message(message: &str) -> String {
 
 /// A compact pill which copies the complete original text.
 pub(super) fn copy_pill(id: &'static str, index: usize, text: String) -> gpui::Stateful<gpui::Div> {
-    action_pill(id, index, "Copy").on_click(move |_, _, cx| {
+    action_pill(id, index, crate::i18n::tr("Copy")).on_click(move |_, _, cx| {
         cx.write_to_clipboard(gpui::ClipboardItem::new_string(text.clone()));
         cx.stop_propagation();
     })
@@ -191,7 +193,7 @@ impl Panel {
         // this pill was painted. Never replay the original user payload.
         if self.can_resume_error(index, message) {
             self.submit_or_queue(
-                "Continue the task from where you left off. Do not repeat tool calls or edits that already completed.".into(),
+                crate::i18n::tr("Continue the task from where you left off. Do not repeat tool calls or edits that already completed.").into(),
                 Vec::new(),
                 false,
                 cx,
@@ -323,7 +325,7 @@ impl Panel {
                     .child(copy_pill("recovery-copy", index, details))
                     .when(self.can_resume_error(index, message), |el| {
                         let message = message.to_owned();
-                        el.child(action_pill("recovery-resume", index, "Resume").on_click(
+                        el.child(action_pill("recovery-resume", index, crate::i18n::tr("Resume")).on_click(
                             cx.listener(move |this, _, _, cx| {
                                 this.resume_failed_turn(index, &message, cx);
                                 cx.stop_propagation();
@@ -334,7 +336,7 @@ impl Panel {
                         !matches!(kind, RecoveryKind::Other | RecoveryKind::AccessCheck),
                         |el| {
                             el.child(
-                                action_pill("recovery-choose-model", index, "Choose model")
+                                action_pill("recovery-choose-model", index, crate::i18n::tr("Choose model"))
                                     .on_click(cx.listener(|this, _, _, cx| {
                                         this.open_recovery_models(cx);
                                         cx.stop_propagation();
@@ -345,7 +347,7 @@ impl Panel {
                     .when(
                         matches!(kind, RecoveryKind::Auth | RecoveryKind::Quota),
                         |el| {
-                            el.child(action_pill("recovery-login", index, "Log in").on_click(
+                            el.child(action_pill("recovery-login", index, crate::i18n::tr("Log in")).on_click(
                                 cx.listener(|this, _, _, cx| {
                                     this.open_login_picker(cx);
                                     cx.stop_propagation();

@@ -170,11 +170,14 @@ const TRANSCRIPT_BOTTOM_GAP: f32 = 12.0;
 fn command_unavailable_message(input: &str) -> String {
     let name = input.split_whitespace().next().unwrap_or(input);
     match registered_command(name) {
-        Some(command) => format!(
-            "`{name}` is a Jcode command, but its {} behavior is not available in Desktop yet.",
-            command.help.to_ascii_lowercase()
+        Some(command) => crate::i18n::tr_fmt(
+            "`{}` is a Jcode command, but its {} behavior is not available in Desktop yet.",
+            &[name, &crate::i18n::tr(command.help).to_ascii_lowercase()],
         ),
-        None => format!("Unknown command: `{name}`. Type `/help` for available commands."),
+        None => crate::i18n::tr_fmt(
+            "Unknown command: `{}`. Type `/help` for available commands.",
+            &[name],
+        ),
     }
 }
 
@@ -1537,8 +1540,8 @@ impl Panel {
             .gap_1();
         if tasks.is_empty() {
             let message = match &state.load {
-                TodoistLoadState::Loading => "Loading Todoist…".to_owned(),
-                TodoistLoadState::Ready => "No open tasks in this view.".to_owned(),
+                TodoistLoadState::Loading => crate::i18n::tr("Loading Todoist…").to_owned(),
+                TodoistLoadState::Ready => crate::i18n::tr("No open tasks in this view.").to_owned(),
                 TodoistLoadState::Error(error) => format!(
                     "{error}\n\nSet TODOIST_API_TOKEN, then refresh. The token is never written to Jcode config."
                 ),
@@ -3377,30 +3380,30 @@ impl Panel {
             // Buffers may still contain an earlier block. The latest semantic
             // event remains authoritative even after ReasoningDone flushes it.
             match self.status.as_str() {
-                "thinking" => return "Thinking".into(),
-                "streaming" => return "Responding".into(),
-                "running_tools" => return "Running tools".into(),
-                "compacting" => return "Compacting context".into(),
+                "thinking" => return crate::i18n::tr("Thinking").into(),
+                "streaming" => return crate::i18n::tr("Responding").into(),
+                "running_tools" => return crate::i18n::tr("Running tools").into(),
+                "compacting" => return crate::i18n::tr("Compacting context").into(),
                 _ => {}
             }
             if !self.streaming_reasoning.is_empty() {
-                return "Thinking".into();
+                return crate::i18n::tr("Thinking").into();
             }
             if !self.streaming_text.is_empty() {
-                return "Responding".into();
+                return crate::i18n::tr("Responding").into();
             }
             if phase == "streaming" && self.status != "running_tools" {
-                return "Responding".into();
+                return crate::i18n::tr("Responding").into();
             }
         }
         match self.status.as_str() {
-            "idle" | "connected" => "Ready".into(),
-            "busy" | "running" => "Working".into(),
-            "generating" => "Working".into(),
-            "thinking" => "Thinking".into(),
-            "streaming" => "Responding".into(),
-            "running_tools" => "Running tools".into(),
-            "compacting" => "Compacting context".into(),
+            "idle" | "connected" => crate::i18n::tr("Ready").into(),
+            "busy" | "running" => crate::i18n::tr("Working").into(),
+            "generating" => crate::i18n::tr("Working").into(),
+            "thinking" => crate::i18n::tr("Thinking").into(),
+            "streaming" => crate::i18n::tr("Responding").into(),
+            "running_tools" => crate::i18n::tr("Running tools").into(),
+            "compacting" => crate::i18n::tr("Compacting context").into(),
             status => status.replace('_', " "),
         }
     }
@@ -3789,9 +3792,9 @@ impl Panel {
                 .text_size(px(11.))
                 .text_color(Theme::global().TEXT_DIM)
                 .child(if matches!(item, Item::Error(_)) {
-                    "Error details hidden"
+                    crate::i18n::tr("Error details hidden")
                 } else {
-                    "Background task"
+                    crate::i18n::tr("Background task")
                 })
                 .into_any_element();
         }
@@ -3832,7 +3835,7 @@ impl Panel {
                 .text_size(px(11.))
                 .text_color(Theme::global().TEXT_DIM)
                 .bg(Theme::global().USER_BG)
-                .child(format!("Video attachment · {}", image.media_type))
+                .child(crate::i18n::tr_fmt("Video attachment · {}", &[image.media_type.as_str()]))
                 .into_any_element(),
             Item::Image(image) => {
                 if self.image_pane_open && !display.screenshot_mode {
@@ -3840,12 +3843,12 @@ impl Panel {
                 }
                 let panel = cx.entity().downgrade();
                 let label = if display.screenshot_mode {
-                    "Image attachment".to_string()
+                    crate::i18n::tr("Image attachment").to_string()
                 } else {
                     image
                         .label
                         .clone()
-                        .unwrap_or_else(|| "Image attachment".to_string())
+                        .unwrap_or_else(|| crate::i18n::tr("Image attachment").to_string())
                 };
                 div()
                     .id(("transcript-image", index))
@@ -5078,9 +5081,9 @@ impl Render for Panel {
                                 .text_size(px(22.0))
                                 .text_color(Theme::global().TEXT)
                                 .child(if self.status.starts_with("lost:") {
-                                    "Waiting to reconnect to this session…"
+                                    crate::i18n::tr("Waiting to reconnect to this session…")
                                 } else {
-                                    "What would you like to work on?"
+                                    crate::i18n::tr("What would you like to work on?")
                                 }),
                         )
                         .child(
@@ -5380,8 +5383,8 @@ impl Render for Panel {
                     format!("SSH · {host}")
                 };
                 let label = match self.working_dir.as_deref().filter(|d| !d.is_empty()) {
-                    Some(dir) => format!("Running on {machine} · {dir}"),
-                    None => format!("Running on {machine}"),
+                    Some(dir) => crate::i18n::tr_fmt("Running on {} · {}", &[&machine, dir]),
+                    None => crate::i18n::tr_fmt("Running on {}", &[&machine]),
                 };
                 div()
                     .debug_selector(|| "panel-remote-host".into())

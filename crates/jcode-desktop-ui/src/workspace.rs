@@ -6361,7 +6361,7 @@ impl Workspace {
                                                         .hover(|el| el.bg(Theme::global().TOOL_BG))
                                                         .tooltip(move |_, cx| {
                                                             cx.new(|_| remotes::HeaderTooltip(
-                                                                if pinned { "Unpin session" } else { "Pin session" }.into(),
+                                                                if pinned { crate::i18n::tr("Unpin session") } else { crate::i18n::tr("Pin session") }.into(),
                                                             ))
                                                             .into()
                                                         })
@@ -7245,7 +7245,7 @@ impl Workspace {
                             .tooltip(|_, cx| {
                                 cx.new(|_| {
                                     remotes::HeaderTooltip(
-                                        "Review a banked usage reset. Nothing is spent until you confirm."
+                                        crate::i18n::tr("Review a banked usage reset. Nothing is spent until you confirm.")
                                             .into(),
                                     )
                                 })
@@ -7284,7 +7284,7 @@ impl Workspace {
                                 .tooltip(|_, cx| {
                                     cx.new(|_| {
                                         remotes::HeaderTooltip(
-                                            "Opens Jcode pricing in your browser. Nothing is purchased here."
+                                            crate::i18n::tr("Opens Jcode pricing in your browser. Nothing is purchased here.")
                                                 .into(),
                                         )
                                     })
