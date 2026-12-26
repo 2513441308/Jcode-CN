@@ -533,7 +533,7 @@ fn node(
             .when_some(retry.as_ref(), |el, action| {
                 el.child(button(
                     ElementId::Name(format!("{}:retry:{path}", cx.scope).into()),
-                    "Retry",
+                    crate::i18n::tr("Retry"),
                     ButtonVariant::Compact,
                     None,
                     false,

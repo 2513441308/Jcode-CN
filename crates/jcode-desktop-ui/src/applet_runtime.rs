@@ -430,7 +430,7 @@ impl Runtime {
                     for id in ids {
                         self.host
                             .borrow_mut()
-                            .mark_error(&id, format!("Provider stopped: {reason}"));
+                            .mark_error(&id, crate::i18n::tr_fmt("Provider stopped: {}", &[&reason]));
                     }
                     self.bump();
                 }

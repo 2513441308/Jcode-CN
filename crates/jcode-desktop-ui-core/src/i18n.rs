@@ -575,6 +575,7 @@ pub const ZH_CN_TABLE: &[(&str, &str)] = &[
     ("Productivity dashboard", "效率仪表盘"),
     ("Proposed changes", "建议变更"),
     ("Provider stop reason: {}", "服务商停止原因：{}"),
+    ("Provider stopped: {}", "服务提供方已停止：{}"),
     ("Provider-reported totals for this response across model requests. Input includes cache for OpenAI, but excludes cache reads/writes for Anthropic. Elapsed time includes tool work observed by Desktop.", "服务商报告的本次回复跨模型请求的汇总。OpenAI 的输入包含缓存，Anthropic 的输入不含缓存读写。耗时包含 Desktop 观察到的工具执行时间。"),
     ("Public downloads, website, acceptance, announcement", "公开下载、网站、验收和公告"),
     ("Publish", "发布"),
