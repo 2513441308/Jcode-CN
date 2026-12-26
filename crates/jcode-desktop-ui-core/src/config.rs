@@ -49,8 +49,68 @@ pub struct AppearanceConfig {
     pub text_scale: f32,
     /// Disable non-essential workspace motion.
     pub reduce_motion: bool,
+    /// Interface language. Unknown values fall back to English.
+    #[serde(default, deserialize_with = "deserialize_language")]
+    pub language: Language,
     /// Semantic color overrides. Keys are documented in README.md.
     pub colors: BTreeMap<String, String>,
+}
+
+/// Interface language for Desktop's own UI chrome. The original English
+/// strings are the translation keys, so English stays the lossless default.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Language {
+    #[default]
+    English,
+    ZhCn,
+}
+
+impl Language {
+    pub const ALL: [Language; 2] = [Self::English, Self::ZhCn];
+
+    pub const fn id(self) -> &'static str {
+        match self {
+            Self::English => "english",
+            Self::ZhCn => "zh_cn",
+        }
+    }
+
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::English => "English",
+            Self::ZhCn => "简体中文",
+        }
+    }
+
+    pub const fn index(self) -> u8 {
+        match self {
+            Self::English => 0,
+            Self::ZhCn => 1,
+        }
+    }
+
+    pub const fn from_index(index: u8) -> Self {
+        match index {
+            1 => Self::ZhCn,
+            _ => Self::English,
+        }
+    }
+
+    pub fn from_id(value: &str) -> Self {
+        Self::ALL
+            .into_iter()
+            .find(|language| language.id() == value)
+            .unwrap_or_default()
+    }
+}
+
+fn deserialize_language<'de, D>(deserializer: D) -> Result<Language, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let value = String::deserialize(deserializer)?;
+    Ok(Language::from_id(&value))
 }
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
@@ -112,6 +172,7 @@ impl Default for AppearanceConfig {
             mono_font: None,
             text_scale: 1.0,
             reduce_motion: false,
+            language: Language::English,
             colors: BTreeMap::new(),
         }
     }
@@ -403,6 +464,31 @@ pub fn persist_layout_mode(_layout_mode: LayoutMode) -> std::io::Result<()> {
 
 fn persist_theme_at(path: &std::path::Path, standalone: bool, theme: &str) -> std::io::Result<()> {
     persist_appearance_value_at(path, standalone, "theme", &format!("{theme:?}"))
+}
+
+#[cfg(not(any(test, feature = "test-support")))]
+pub fn persist_language(language: Language) -> std::io::Result<()> {
+    persist_language_at(
+        &path(),
+        std::env::var_os("JCODE_DESKTOP_CONFIG").is_some(),
+        language,
+    )
+}
+
+#[cfg(any(test, feature = "test-support"))]
+pub fn persist_language(_language: Language) -> std::io::Result<()> {
+    Ok(())
+}
+
+fn persist_language_at(
+    path: &std::path::Path,
+    standalone: bool,
+    language: Language,
+) -> std::io::Result<()> {
+    let value = toml::Value::try_from(language)
+        .expect("language serializes")
+        .to_string();
+    persist_appearance_value_at(path, standalone, "language", &value)
 }
 
 fn persist_layout_mode_at(
@@ -1158,6 +1244,71 @@ mod tests {
         let text = fs::read_to_string(path).unwrap();
         assert_eq!(text.matches("theme =").count(), 1);
         assert_eq!(parse(&text, false).unwrap().appearance.theme, "warm-studio");
+    }
+
+    #[test]
+    fn language_defaults_to_english_and_parses_known_and_unknown_values() {
+        assert_eq!(
+            DesktopConfig::default().appearance.language,
+            super::Language::English
+        );
+        for (text, standalone) in [
+            ("[appearance]\nlanguage = \"zh_cn\"", true),
+            ("[desktop.appearance]\nlanguage = \"zh_cn\"", false),
+        ] {
+            assert_eq!(
+                parse(text, standalone).unwrap().appearance.language,
+                super::Language::ZhCn
+            );
+        }
+        // Unknown values fall back to English without losing sibling settings.
+        let config =
+            parse("[appearance]\nlanguage = \"klingon\"\ntext_scale = 1.25\n", true).unwrap();
+        assert_eq!(config.appearance.language, super::Language::English);
+        assert_eq!(config.appearance.text_scale, 1.25);
+    }
+
+    #[test]
+    fn language_ids_round_trip() {
+        assert_eq!(super::Language::ALL.len(), 2);
+        for language in super::Language::ALL {
+            assert_eq!(super::Language::from_id(language.id()), language);
+            assert_eq!(super::Language::from_index(language.index()), language);
+        }
+        assert_eq!(super::Language::from_id("zh_cn"), super::Language::ZhCn);
+        assert_eq!(super::Language::from_id("unknown"), super::Language::English);
+        assert_eq!(super::Language::English.label(), "English");
+        assert_eq!(super::Language::ZhCn.label(), "简体中文");
+    }
+
+    #[test]
+    fn persisting_language_preserves_comments_and_replaces_in_place() {
+        for standalone in [false, true] {
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("config.toml");
+            let section = if standalone {
+                "appearance"
+            } else {
+                "desktop.appearance"
+            };
+            fs::write(
+                &path,
+                format!(
+                    "# keep me\nmodel = \"openai:gpt-5\"\n[{section}]\ntheme = \"neutral-dark\"\n"
+                ),
+            )
+            .unwrap();
+            persist_language_at(&path, standalone, super::Language::ZhCn).unwrap();
+            persist_language_at(&path, standalone, super::Language::ZhCn).unwrap();
+            let text = fs::read_to_string(&path).unwrap();
+            assert!(text.contains("# keep me"));
+            assert!(text.contains("theme = \"neutral-dark\""));
+            assert_eq!(text.matches("language =").count(), 1);
+            assert_eq!(
+                parse(&text, standalone).unwrap().appearance.language,
+                super::Language::ZhCn
+            );
+        }
     }
 
     #[test]
