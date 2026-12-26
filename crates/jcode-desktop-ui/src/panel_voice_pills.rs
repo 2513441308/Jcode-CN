@@ -19,10 +19,10 @@ fn concrete_action_rank(id: &str) -> Option<usize> {
 
 fn action_label(id: &str) -> String {
     match id {
-        "coding_agent" => "Coding agent".into(),
-        "new_session" => "New conversation".into(),
-        "next_session" => "Next conversation".into(),
-        "previous_session" => "Previous conversation".into(),
+        "coding_agent" => crate::i18n::tr("Coding agent").into(),
+        "new_session" => crate::i18n::tr("New conversation").into(),
+        "next_session" => crate::i18n::tr("Next conversation").into(),
+        "previous_session" => crate::i18n::tr("Previous conversation").into(),
         _ => id.into(),
     }
 }
@@ -71,9 +71,9 @@ fn action_pills(trace: &VoiceTrace, waiting: bool, failed: bool) -> Vec<ActionPi
                 .map(|probability| format!("{:.1}%", probability * 100.))
                 .unwrap_or_else(|| {
                     if waiting {
-                        "Waiting…"
+                        crate::i18n::tr("Waiting…")
                     } else {
-                        "Not returned"
+                        crate::i18n::tr("Not returned")
                     }
                     .into()
                 });
@@ -84,7 +84,7 @@ fn action_pills(trace: &VoiceTrace, waiting: bool, failed: bool) -> Vec<ActionPi
                     .strip_prefix("candidate_")
                     .and_then(|index| index.parse::<usize>().ok())
                     .and_then(|index| trace.candidates.get(index))
-                    .map(|candidate| format!("Open: {}", candidate.title))
+                    .map(|candidate| crate::i18n::tr_fmt("Open: {}", &[&candidate.title]))
                     .unwrap_or_else(|| action_label(&question.id)),
                 score,
                 probability,
@@ -144,15 +144,15 @@ fn cost_lines(trace: &VoiceTrace, waiting: bool) -> Vec<(&'static str, String, S
             ),
             jev.map(format_usd).unwrap_or_default(),
         ),
-        None if waiting => ("Measuring…".into(), String::new()),
-        None => ("Not reported".into(), String::new()),
+        None if waiting => (crate::i18n::tr("Measuring…").into(), String::new()),
+        None => (crate::i18n::tr("Not reported").into(), String::new()),
     };
     let audio = match trace.audio {
         Some(audio) => (
             format!("{:.1}s audio · Nari", audio.as_secs_f64()),
             transcription.map(format_usd).unwrap_or_default(),
         ),
-        None => ("Not measured".into(), String::new()),
+        None => (crate::i18n::tr("Not measured").into(), String::new()),
     };
     let total = match (jev, transcription) {
         (Some(jev), Some(transcription)) => format_usd(jev + transcription),
@@ -161,9 +161,9 @@ fn cost_lines(trace: &VoiceTrace, waiting: bool) -> Vec<(&'static str, String, S
         (None, None) => "—".into(),
     };
     vec![
-        ("Jev context", context.0, context.1),
-        ("Transcription", audio.0, audio.1),
-        ("Total (est.)", String::new(), total),
+        (crate::i18n::tr("Jev context"), context.0, context.1),
+        (crate::i18n::tr("Transcription"), audio.0, audio.1),
+        (crate::i18n::tr("Total (est.)"), String::new(), total),
     ]
 }
 
@@ -175,8 +175,8 @@ fn cost_summary(trace: &VoiceTrace, waiting: bool) -> String {
             format_tokens(usage.input_tokens),
             format_usd(usage.estimated_usd())
         ),
-        None if waiting => "Jev …".into(),
-        None => "Jev n/a".into(),
+        None if waiting => crate::i18n::tr("Jev …").into(),
+        None => crate::i18n::tr("Jev n/a").into(),
     };
     let audio = trace.audio.map_or_else(
         || "audio n/a".into(),
@@ -189,7 +189,7 @@ fn cost_summary(trace: &VoiceTrace, waiting: bool) -> String {
         },
     );
     let total = cost_lines(trace, waiting)[2].2.clone();
-    format!("{jev} · {audio} · {total} est.")
+    crate::i18n::tr_fmt("{} · {} · {} est.", &[&jev, &audio, &total])
 }
 
 /// Rows shown before the "+N" chip. Details lists every action.
@@ -202,7 +202,7 @@ impl Panel {
         let lines = cost_lines(trace, waiting);
         let tooltip = lines
             .iter()
-            .map(|(label, detail, cost)| format!("{label}: {detail} {cost}"))
+            .map(|(label, detail, cost)| crate::i18n::tr_fmt("{}: {} {}", &[label, detail, cost]))
             .collect::<Vec<_>>()
             .join("\n");
         div().child(
@@ -389,7 +389,7 @@ impl Panel {
                             .child(if hidden > 0 {
                                 format!("+{hidden}")
                             } else {
-                                "Details".into()
+                                crate::i18n::tr("Details").into()
                             }),
                     )
                     .child(
