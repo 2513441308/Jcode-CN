@@ -40,6 +40,29 @@ def wait_until(check, timeout=90, label="condition"):
     raise TimeoutError(f"Timed out waiting for {label}. Last error: {last}")
 
 
+def send_context_message(api, session_id, content, attempts=5, timeout=15):
+    """Append a context-only message, retrying a transient busy rejection.
+
+    `get_history` spawns a model prefetch that briefly holds the agent lock, so
+    the daemon can reject a `no_reply` message with `agent_busy`. The pinned
+    bridge does not forward that rejection to API clients, which surfaces here
+    as a reply timeout. Retry until the lock clears; any other error is fatal.
+    """
+    last = None
+    for attempt in range(attempts):
+        try:
+            return api.request("send_message", "ok", session_id=session_id,
+                               content=content, no_reply=True, timeout=timeout)
+        except TimeoutError as error:
+            last = error
+        except RuntimeError as error:
+            if "busy" not in str(error).lower():
+                raise
+            last = error
+        time.sleep(0.5 * (attempt + 1))
+    raise last
+
+
 class Api:
     """Bounded NDJSON I/O using PeekNamedPipe, without third-party packages."""
     def __init__(self, path, transcript):
@@ -253,8 +276,11 @@ def run(package, output, timeout):
             raise AssertionError(f"Session ignored Unicode working directory: {session}")
         passed("create and attach real session in Unicode workspace", session=session)
         api.request("get_history", "history", session_id=session_id)
-        api.request("send_message", "ok", session_id=session_id,
-                    content="Windows native acceptance: persisted context, no provider call.", no_reply=True)
+        send_context_message(
+            api,
+            session_id,
+            "Windows native acceptance: persisted context, no provider call.",
+        )
         history = api.request("get_history", "history", session_id=session_id)
         if "Windows native acceptance" not in json.dumps(history):
             raise AssertionError(f"Context message not persisted: {history}")

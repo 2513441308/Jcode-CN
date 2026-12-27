@@ -82,6 +82,42 @@ class WindowsRuntimeAcceptanceTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, 'Desktop exited'):
             NATIVE.wait_until(lambda: (_ for _ in ()).throw(AssertionError('Desktop exited')), 1)
 
+    def test_context_message_retries_busy_and_timeout_but_not_other_errors(self):
+        calls = []
+
+        class Api:
+            def request(self, request, expected, **fields):
+                calls.append((request, fields))
+                if len(calls) == 1:
+                    raise TimeoutError('Harness API reply timed out')
+                if len(calls) == 2:
+                    raise RuntimeError(
+                        "send_message: expected ok, received {'ev': 'error', "
+                        "'message': 'Cannot handle context_message while the session is busy.'}"
+                    )
+                return {'ev': 'ok'}
+
+        with patch.object(NATIVE.time, 'sleep'):
+            self.assertEqual(
+                NATIVE.send_context_message(Api(), 'session-1', 'context'),
+                {'ev': 'ok'},
+            )
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(calls[0][1]['no_reply'], True)
+        self.assertEqual(calls[0][1]['session_id'], 'session-1')
+        self.assertEqual(calls[0][1]['timeout'], 15)
+
+        def fail(error):
+            class Failing:
+                def request(self, request, expected, **fields):
+                    raise error
+            with self.assertRaises(type(error)):
+                with patch.object(NATIVE.time, 'sleep'):
+                    NATIVE.send_context_message(Failing(), 'session-1', 'context', attempts=3)
+
+        fail(RuntimeError('send_message: expected ok, received error'))
+        fail(TimeoutError('Harness API reply timed out'))
+
     def test_workflow_is_on_demand_read_only_and_native_both_architectures(self):
         workflow = (ROOT / '.github/workflows/windows-runtime-acceptance.yml').read_text()
         self.assertIn('workflow_dispatch:', workflow)

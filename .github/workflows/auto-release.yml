@@ -26,7 +26,10 @@ concurrency:
 
 jobs:
   coordinate:
-    if: github.ref == 'refs/heads/main' && vars.DESKTOP_AUTO_RELEASE_ENABLED != 'false'
+    # Only the upstream repository owns the release tags, signing keys, and
+    # public download channel. Forks keep their own push history without a
+    # failing coordinator on every commit.
+    if: github.repository == '1jehuang/jcode-desktop' && github.ref == 'refs/heads/main' && vars.DESKTOP_AUTO_RELEASE_ENABLED != 'false'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
