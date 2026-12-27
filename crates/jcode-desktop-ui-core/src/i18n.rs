@@ -297,7 +297,7 @@ pub const ZH_CN_TABLE: &[(&str, &str)] = &[
     ("Cloud readiness changed while waking. Retry Connect.", "唤醒期间云端就绪状态发生变化。请重试连接。"),
     ("Cloud readiness expired or changed during model synchronization. Retry Connect.", "云端就绪状态在模型同步期间过期或发生变化。请重试连接。"),
     ("Cloud readiness identity unavailable.", "云端就绪身份不可用。"),
-    ("Cloud readiness receipt is stale or unsafe.", "云端就绪凭据已过期或不安全。"),
+    ("Cloud readiness receipt is stale or untrusted.", "云端就绪凭据已过期或不可信。"),
     ("Cloud status not yet available. {}", "云端状态尚不可用。{}"),
     ("Cloud {} failed: {}", "云端 {} 失败：{}"),
     ("Cloud · ~", "云端 · ~"),

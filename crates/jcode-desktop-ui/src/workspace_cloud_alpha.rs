@@ -83,7 +83,9 @@ impl Receipt {
         now: Instant,
         wall: SystemTime,
     ) -> Result<Ready, String> {
-        let invalid = || crate::i18n::tr("Cloud readiness receipt is stale or unsafe.").to_owned();
+        let invalid = || {
+            crate::i18n::tr("Cloud readiness receipt is stale or untrusted.").to_owned()
+        };
         let wall = wall
             .duration_since(SystemTime::UNIX_EPOCH)
             .map_err(|_| invalid())?;
