@@ -27,7 +27,10 @@ impl Workspace {
                     .on_mouse_down(gpui::MouseButton::Left, cx.listener(|this, _, _, cx| {
                         let enabled = !sounds::enabled(cx);
                         if let Err(error) = crate::config::persist_sounds_enabled(enabled) {
-                            this.status = format!("Could not save sound setting: {error}");
+                            this.status = crate::i18n::tr_fmt(
+                                "Could not save sound setting: {}",
+                                &[&error.to_string()],
+                            );
                             cx.notify();
                             return;
                         }

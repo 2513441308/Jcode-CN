@@ -427,7 +427,7 @@ impl Panel {
                             .flex_wrap()
                             .gap_2()
                             .child(
-                                login_button("login-paste", "Paste from clipboard").on_click(
+                                login_button("login-paste", crate::i18n::tr("Paste from clipboard")).on_click(
                                     cx.listener(|this, _, window, cx| this.paste_login(window, cx)),
                                 ),
                             )
@@ -461,7 +461,7 @@ impl Panel {
                         .flex_wrap()
                         .gap_2()
                         .child(
-                            login_button("login-paste", "Paste from clipboard").on_click(
+                            login_button("login-paste", crate::i18n::tr("Paste from clipboard")).on_click(
                                 cx.listener(|this, _, window, cx| this.paste_login(window, cx)),
                             ),
                         )

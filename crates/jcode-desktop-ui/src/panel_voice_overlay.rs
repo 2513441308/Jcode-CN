@@ -108,8 +108,10 @@ impl Panel {
             .when(
                 phase == Phase::Idle && self.voice.error.is_none() && self.voice.decision.is_some(),
                 |el| {
-                    let decision = self.voice.decision.as_deref().unwrap_or_default();
-                    let (route, detail) = decision.split_once(" · ").unwrap_or((decision, ""));
+                    let decision = display_decision(
+                        self.voice.decision.as_deref().unwrap_or_default(),
+                    );
+                    let (route, detail) = decision.split_once(" · ").unwrap_or((&decision, ""));
                     el.child(
                         div()
                             .debug_selector(|| "voice-decision".into())
@@ -158,7 +160,12 @@ impl Panel {
                                     .error
                                     .as_deref()
                                     .map(global_pill_error)
-                                    .or_else(|| self.voice.decision.clone())
+                                    .or_else(|| {
+                                        self.voice
+                                            .decision
+                                            .as_deref()
+                                            .map(display_decision)
+                                    })
                                     .unwrap_or_else(|| title.into()),
                             ),
                     )
@@ -484,7 +491,7 @@ impl Panel {
                     div()
                         .debug_selector(|| "voice-status".into())
                         .flex_shrink_0()
-                        .child(error),
+                        .child(display_decision(&error)),
                 )
             })
             .when_some(self.voice.decision.clone(), |el, decision| {
@@ -493,7 +500,7 @@ impl Panel {
                         .debug_selector(|| "voice-decision".into())
                         .flex_shrink_0()
                         .text_color(theme.ACCENT)
-                        .child(decision),
+                        .child(display_decision(&decision)),
                 )
             })
             .child(content)

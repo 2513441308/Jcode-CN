@@ -84,13 +84,17 @@ impl Render for VoiceTooltip {
 /// Compact OS-pill label for Jev's decision, e.g. "Jev → Coding agent".
 pub fn global_pill_decision(decision: &str) -> String {
     let Some(decision) = decision.strip_prefix("Jev chose: ") else {
-        return decision.to_string();
+        return jcode_desktop_ui_core::i18n::tr_dynamic(decision).to_owned();
     };
     let (route, detail) = decision.split_once(" · ").unwrap_or((decision, ""));
-    match route {
-        "Quick action" if !detail.is_empty() && detail != "Navigation" => format!("Jev → {detail}"),
-        route => format!("Jev → {route}"),
-    }
+    let translate = |text: &str| -> String {
+        jcode_desktop_ui_core::i18n::tr_dynamic(text).to_owned()
+    };
+    let target = match route {
+        "Quick action" if !detail.is_empty() && detail != "Navigation" => translate(detail),
+        route => translate(route),
+    };
+    jcode_desktop_ui_core::i18n::tr_fmt("Jev → {}", &[&target])
 }
 
 /// Compact OS-pill label for a finished attempt that did not act.

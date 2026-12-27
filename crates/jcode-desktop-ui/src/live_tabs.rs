@@ -574,9 +574,9 @@ impl Workspace {
                 .tooltip(|_, cx| {
                     cx.new(|_| {
                         TabTooltip(if cfg!(target_os = "macos") {
-                            "Close tab (⌘Q)".into()
+                            crate::i18n::tr("Close tab (⌘Q)").into()
                         } else {
-                            "Close tab (Super+Q)".into()
+                            crate::i18n::tr("Close tab (Super+Q)").into()
                         })
                     })
                     .into()
@@ -848,7 +848,7 @@ impl Workspace {
                         Some(panel.tab_outline()),
                     )
                 }
-                None => ("Empty workspace".into(), "📁", None, None),
+                None => (crate::i18n::tr("Empty workspace").into(), "📁", None, None),
             };
             let tab_bg = match ring {
                 Some(ring) => background.blend(ring.tint()),
@@ -1084,7 +1084,12 @@ impl Workspace {
                     .occlude()
                     .cursor_pointer()
                     .tooltip(move |_, cx| {
-                        cx.new(|_| TabTooltip(format!("Workspace {}", row + 1).into()))
+                        cx.new(|_| {
+                            TabTooltip(
+                                crate::i18n::tr_fmt("Workspace {}", &[&(row + 1).to_string()])
+                                    .into(),
+                            )
+                        })
                             .into()
                     })
                     .child(
@@ -1177,9 +1182,9 @@ impl Workspace {
                     .tooltip(|_, cx| {
                         cx.new(|_| {
                             TabTooltip(if cfg!(target_os = "macos") {
-                                "New session (⌘N)".into()
+                                crate::i18n::tr("New session (⌘N)").into()
                             } else {
-                                "New session (Super+N)".into()
+                                crate::i18n::tr("New session (Super+N)").into()
                             })
                         })
                         .into()

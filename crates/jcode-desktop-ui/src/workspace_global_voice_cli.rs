@@ -48,9 +48,9 @@ impl CliCapture {
 
     fn snapshot(&self) -> Snapshot {
         let (title, decided) = match self.phase {
-            Phase::Recording => ("Listening".to_string(), false),
-            Phase::Transcribing => ("Transcribing…".to_string(), false),
-            Phase::Sending => ("Sending to CLI…".to_string(), false),
+            Phase::Recording => (crate::i18n::tr("Listening").to_string(), false),
+            Phase::Transcribing => (crate::i18n::tr("Transcribing…").to_string(), false),
+            Phase::Sending => (crate::i18n::tr("Sending to CLI…").to_string(), false),
             Phase::Done => (self.result.clone().unwrap_or_default(), true),
         };
         Snapshot {
@@ -71,8 +71,8 @@ impl CliCapture {
 /// Short OS-pill label for a failure. Never includes transcript content.
 fn failure_label(error: &VoiceError) -> String {
     match error {
-        VoiceError::NariNotConfigured => "Voice not configured".into(),
-        VoiceError::Timeout => "Transcription timed out".into(),
+        VoiceError::NariNotConfigured => crate::i18n::tr("Voice not configured").into(),
+        VoiceError::Timeout => crate::i18n::tr("Transcription timed out").into(),
         other => crate::panel::voice::short_voice_status(&other.to_string()),
     }
 }
@@ -237,10 +237,10 @@ impl Workspace {
                             return;
                         }
                         match result {
-                            Ok(()) => capture.finish("Sent to CLI"),
+                            Ok(()) => capture.finish(crate::i18n::tr("Sent to CLI")),
                             Err(error) => {
                                 eprintln!("global voice: CLI delivery failed: {error:#}");
-                                capture.finish("Couldn't reach CLI");
+                                capture.finish(crate::i18n::tr("Couldn't reach CLI"));
                             }
                         }
                         cx.notify();

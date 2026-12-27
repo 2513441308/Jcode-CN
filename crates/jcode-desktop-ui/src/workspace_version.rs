@@ -90,7 +90,10 @@ impl Workspace {
         }
         if updates::request_now() == updates::UpdateRequest::Unavailable {
             updates::set(UpdateState::Failed {
-                message: "Automatic updates are unavailable in this build. Install the latest Desktop release manually.".into(),
+                message: crate::i18n::tr(
+                    "Automatic updates are unavailable in this build. Install the latest Desktop release manually.",
+                )
+                .into(),
             });
         }
     }
@@ -139,13 +142,27 @@ impl Workspace {
             self.version_pulse.retain(|_| false);
         }
         let detail = match &update {
-            UpdateState::Finished { message } if matches!(&release, ReleaseStatus::Current { .. }) => format!("{message} Betas published separately are not offered by this check."),
+            UpdateState::Finished { message } if matches!(&release, ReleaseStatus::Current { .. }) => {
+                crate::i18n::tr_fmt(
+                    "{} Betas published separately are not offered by this check.",
+                    &[message],
+                )
+            }
             UpdateState::Finished { message } | UpdateState::Failed { message } => message.clone(),
             _ => match &release {
                 ReleaseStatus::Error { message } => message.clone(),
-                ReleaseStatus::Source => "Local source build. Release status cannot establish whether this checkout is current. Use Ctrl+R to rebuild local changes.".into(),
-                ReleaseStatus::Current { latest } => format!("Update channel: v{latest}. Betas published separately are not offered by this check."),
-                ReleaseStatus::Newer { version } if updates::is_source_build() => format!("v{version} is released. This source build updates through Git and Ctrl+R."),
+                ReleaseStatus::Source => crate::i18n::tr(
+                    "Local source build. Release status cannot establish whether this checkout is current. Use Ctrl+R to rebuild local changes.",
+                )
+                .into(),
+                ReleaseStatus::Current { latest } => crate::i18n::tr_fmt(
+                    "Update channel: v{}. Betas published separately are not offered by this check.",
+                    &[latest],
+                ),
+                ReleaseStatus::Newer { version } if updates::is_source_build() => crate::i18n::tr_fmt(
+                    "v{} is released. This source build updates through Git and Ctrl+R.",
+                    &[version],
+                ),
                 _ => label.clone(),
             },
         };

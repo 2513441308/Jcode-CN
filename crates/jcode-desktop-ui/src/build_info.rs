@@ -84,9 +84,10 @@ fn footer_label(version: &str, development: bool, built_at: Option<u64>, now: u6
             label.push_str(" · Dev");
         }
         if let Some(built_at) = built_at {
-            label.push_str(&format!(
-                " · built {}",
-                format_age(now.saturating_sub(built_at))
+            label.push_str(" · ");
+            label.push_str(&crate::i18n::tr_fmt(
+                "built {}",
+                &[&format_age(now.saturating_sub(built_at))],
             ));
         }
     }

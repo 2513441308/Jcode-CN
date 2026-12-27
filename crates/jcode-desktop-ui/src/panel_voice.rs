@@ -27,6 +27,27 @@ pub(crate) use jcode_desktop_voice::tag;
 pub(crate) use jcode_desktop_voice::chrome::short_voice_status;
 use jcode_desktop_voice::chrome::*;
 
+/// Localized display form of a stored voice decision or error message.
+/// Stored values stay in English so prefix checks and tests remain stable.
+pub(super) fn display_decision(decision: &str) -> String {
+    let translated = crate::i18n::tr_dynamic(decision);
+    if translated != decision {
+        return translated.to_owned();
+    }
+    if let Some(rest) = decision.strip_prefix("Jev chose: ") {
+        if let Some((route, detail)) = rest.split_once(" · ") {
+            return crate::i18n::tr_fmt(
+                "Jev chose: {} · {}",
+                &[
+                    crate::i18n::tr_dynamic(route),
+                    crate::i18n::tr_dynamic(detail),
+                ],
+            );
+        }
+    }
+    decision.to_owned()
+}
+
 #[cfg(test)]
 #[path = "panel_global_voice_tests.rs"]
 mod global_tests;
@@ -268,12 +289,12 @@ impl Panel {
             Phase::Idle => match (&self.voice.error, &self.voice.decision) {
                 (Some(error), _) => (global_pill_error(error), true),
                 (None, Some(decision)) => (global_pill_decision(decision), true),
-                (None, None) => ("Added to draft".into(), true),
+                (None, None) => (crate::i18n::tr("Added to draft").into(), true),
             },
-            Phase::Checking => ("Connecting…".into(), false),
-            Phase::Recording => ("Listening".into(), false),
-            Phase::Transcribing => ("Transcribing…".into(), false),
-            Phase::Routing => ("Jev is choosing…".into(), false),
+            Phase::Checking => (crate::i18n::tr("Connecting…").into(), false),
+            Phase::Recording => (crate::i18n::tr("Listening").into(), false),
+            Phase::Transcribing => (crate::i18n::tr("Transcribing…").into(), false),
+            Phase::Routing => (crate::i18n::tr("Jev is choosing…").into(), false),
         };
         Some(Snapshot {
             title,

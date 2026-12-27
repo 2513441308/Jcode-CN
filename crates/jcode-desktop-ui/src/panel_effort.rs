@@ -42,16 +42,16 @@ impl Panel {
         }
         let ladder = self.effort_ladder();
         if ladder.is_empty() {
-            self.items.push(Item::Error(format!(
+            self.items.push(Item::Error(crate::i18n::tr_fmt(
                 "Reasoning effort is not available for {}.",
-                self.model.as_deref().unwrap_or("this model")
+                &[self.model.as_deref().unwrap_or("this model")],
             )));
             return false;
         }
         let Some(level) = ladder.iter().copied().find(|candidate| *candidate == level) else {
-            self.items.push(Item::Error(format!(
+            self.items.push(Item::Error(crate::i18n::tr_fmt(
                 "Usage: `/effort <{}>`",
-                ladder.join("|")
+                &[&ladder.join("|")],
             )));
             return false;
         };

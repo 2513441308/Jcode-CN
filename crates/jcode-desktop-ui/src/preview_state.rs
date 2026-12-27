@@ -61,8 +61,8 @@ impl PreviewState {
         }
     }
 
-    pub const fn title(self) -> &'static str {
-        match self {
+    pub fn title(self) -> &'static str {
+        crate::i18n::tr(match self {
             Self::Empty => "Empty session",
             Self::Streaming => "Streaming response",
             Self::Interrupted => "Interrupted response",
@@ -78,7 +78,7 @@ impl PreviewState {
             Self::RateLimit => "Rate limit",
             Self::Disconnected => "Disconnected",
             Self::LoginDialogError => "Login dialog error",
-        }
+        })
     }
 }
 
@@ -89,7 +89,7 @@ impl FromStr for PreviewState {
             .iter()
             .copied()
             .find(|state| state.id() == value)
-            .ok_or_else(|| format!("Unknown preview state: {value}"))
+            .ok_or_else(|| crate::i18n::tr_fmt("Unknown preview state: {}", &[value]))
     }
 }
 

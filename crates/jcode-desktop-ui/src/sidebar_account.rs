@@ -242,7 +242,10 @@ impl Workspace {
                 cx.listener(|this, _, _, cx| {
                     let enabled = !show_email();
                     if let Err(error) = crate::config::persist_show_account_email(enabled) {
-                        this.status = format!("Could not save account email setting: {error}");
+                        this.status = crate::i18n::tr_fmt(
+                            "Could not save account email setting: {}",
+                            &[&error.to_string()],
+                        );
                     }
                     show_email_flag().store(enabled, Ordering::Relaxed);
                     cx.notify();

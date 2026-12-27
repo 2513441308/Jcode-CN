@@ -1458,8 +1458,8 @@ impl Workspace {
                 user_connected: false,
                 session_id: Panel::STARTUP_SESSION_ID.into(),
                 title: Some(self.remotes.default_host.as_ref().map_or_else(
-                    || "New session".into(),
-                    |host| format!("Connecting to {host}"),
+                    || crate::i18n::tr("New session").into(),
+                    |host| crate::i18n::tr_fmt("Connecting to {}", &[host]),
                 )),
                 working_dir: self
                     .remotes
@@ -1917,11 +1917,17 @@ impl Workspace {
                 panel.update(cx, |panel, cx| {
                     panel.status = match pending::remote_draft_host(&panel.session_id) {
                         Some(remotes::MANAGED_CLOUD_HOST) => {
-                            panel.title = "Jcode Cloud".into();
-                            format!("{} Your queued prompts are preserved.", remotes::MANAGED_CLOUD_STARTING)
+                            panel.title = crate::i18n::tr("Jcode Cloud").into();
+                            crate::i18n::tr_fmt(
+                                "{} Your queued prompts are preserved.",
+                                &[crate::i18n::tr(remotes::MANAGED_CLOUD_STARTING)],
+                            )
                         }
-                        Some(host) => format!("Reconnecting to {host}… Your queued prompts are preserved."),
-                        None => "Session creation failed: invalid saved remote destination. No local session was opened.".into(),
+                        Some(host) => crate::i18n::tr_fmt(
+                            "Reconnecting to {}… Your queued prompts are preserved.",
+                            &[host],
+                        ),
+                        None => crate::i18n::tr("Session creation failed: invalid saved remote destination. No local session was opened.").into(),
                     };
                     cx.notify();
                 });
@@ -2559,9 +2565,14 @@ impl Workspace {
                     if slot.panel.read(cx).session_id == session_id {
                         slot.panel.update(cx, |panel, cx| {
                             if !panel.session_saved_settled(saved, None, Some(&error)) {
-                                let verb = if saved { "save" } else { "unsave" };
-                                panel.items.push(crate::panel::Item::Error(format!(
-                                    "Failed to {verb} session: {error}"
+                                let verb = if saved {
+                                    crate::i18n::tr("save")
+                                } else {
+                                    crate::i18n::tr("unsave")
+                                };
+                                panel.items.push(crate::panel::Item::Error(crate::i18n::tr_fmt(
+                                    "Failed to {} session: {}",
+                                    &[verb, &error],
                                 )));
                             }
                             crate::sounds::play(crate::sounds::Cue::Error, cx);
@@ -2605,7 +2616,7 @@ impl Workspace {
                     if slot.panel.read(cx).session_id == session_id {
                         slot.panel.update(cx, |panel, cx| {
                             if panel.is_pending_session() {
-                                panel.status = "Session creation failed · draft retained".into();
+                                panel.status = crate::i18n::tr("Session creation failed · draft retained").into();
                             }
                             panel.items.push(crate::panel::Item::Error(reason.clone()));
                             crate::sounds::play(crate::sounds::Cue::Error, cx);
@@ -2617,9 +2628,9 @@ impl Workspace {
             }
             Update::Disconnected { reason } => {
                 self.connected = false;
-                self.status = format!(
+                self.status = crate::i18n::tr_fmt(
                     "{} Reconnecting…",
-                    crate::friendly_error::summarize(&reason)
+                    &[crate::i18n::tr_dynamic(&crate::friendly_error::summarize(&reason))],
                 );
             }
             Update::SessionLost { session_id, reason } => {
@@ -3971,7 +3982,10 @@ impl Workspace {
             self.folder_picker_dir = Some(path);
             self.choose_browsed_folder(cx);
         } else {
-            self.folder_picker_error = Some(format!("no folder matches ‘{query}’"));
+            self.folder_picker_error = Some(crate::i18n::tr_fmt(
+                "no folder matches ‘{}’",
+                &[&query],
+            ));
             cx.notify();
         }
     }
@@ -5261,7 +5275,7 @@ impl Workspace {
             let panel = slot.panel.read(cx);
             let focused = index == self.active;
             let title = panel.title.clone();
-            let status = panel.status.clone();
+            let status = remotes::display_status(&panel.status);
             let preview: String = panel
                 .items
                 .iter()
@@ -7570,8 +7584,10 @@ impl Workspace {
                                 return;
                             }
                             if let Err(error) = crate::config::persist_language(language) {
-                                this.status =
-                                    format!("Could not save language: {error}");
+                                this.status = crate::i18n::tr_fmt(
+                                    "Could not save language: {}",
+                                    &[&error.to_string()],
+                                );
                                 cx.notify();
                                 return;
                             }
@@ -8435,11 +8451,11 @@ impl Workspace {
                             .justify_between()
                             .child(div().text_size(px(14.0)).child(
                                 if self.folder_picker_sets_default {
-                                    "Default directory"
+                                    crate::i18n::tr("Default directory")
                                 } else if self.folder_picker_source.is_some() {
-                                    "switch folder"
+                                    crate::i18n::tr("switch folder")
                                 } else {
-                                    "open folder"
+                                    crate::i18n::tr("open folder")
                                 },
                             ))
                             .child(
@@ -8568,9 +8584,9 @@ impl Workspace {
                                     }
                                 }))
                                 .child(if self.folder_picker_sets_default {
-                                    "Set as default"
+                                    crate::i18n::tr("Set as default")
                                 } else {
-                                    "open this folder"
+                                    crate::i18n::tr("open this folder")
                                 }),
                         ),
                     ),

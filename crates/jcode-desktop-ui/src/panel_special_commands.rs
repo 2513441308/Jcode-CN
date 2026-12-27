@@ -102,7 +102,9 @@ fn editable_swarm_prompt(working_dir: Option<&str>) -> anyhow::Result<std::path:
     if !path.exists() {
         std::fs::create_dir_all(
             path.parent()
-                .ok_or_else(|| anyhow::anyhow!("Prompt has no parent directory"))?,
+                .ok_or_else(|| {
+                    anyhow::anyhow!(crate::i18n::tr("Prompt has no parent directory"))
+                })?,
         )?;
         // Never overwrite a prompt another worker/editor created concurrently.
         use std::io::Write;

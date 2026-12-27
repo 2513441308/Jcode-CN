@@ -52,9 +52,9 @@ impl Panel {
                 model: spec.clone(),
             });
         }
-        self.items.push(Item::Assistant(format!(
+        self.items.push(Item::Assistant(crate::i18n::tr_fmt(
             "Switching provider to {}…",
-            provider.display_name
+            &[provider.display_name],
         )));
         self.focus_input(window, cx);
         cx.notify();

@@ -173,7 +173,10 @@ pub(super) fn segments_with_display(
                 )];
             }
             Item::CacheMiss(_) => {
-                return vec![(format!("{index}-notice-title").into(), "Cache miss".into())];
+                return vec![(
+                    format!("{index}-notice-title").into(),
+                    crate::i18n::tr("Cache miss").into(),
+                )];
             }
             _ => {}
         }

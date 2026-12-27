@@ -450,7 +450,7 @@ impl TranscriptImage {
             self.source,
             jcode_sdk::RenderedImageSource::ToolResult { .. }
         )
-        .then_some("Image provided to model")
+        .then_some(crate::i18n::tr("Image provided to model"))
     }
 }
 
@@ -924,7 +924,7 @@ impl Panel {
         let input = cx.new(|cx| {
             PromptInput::new_with_queue(
                 cx,
-                "Type something…",
+                crate::i18n::tr("Type something…"),
                 move |content, images, queued, _window, app| {
                     let _ = panel.update(app, |panel, cx| {
                         panel.submit_or_queue(content, images, queued, cx);
@@ -1839,7 +1839,7 @@ impl Panel {
             this.input = cx.new(|cx| {
                 PromptInput::new_with_queue(
                     cx,
-                    "Type something…",
+                    crate::i18n::tr("Type something…"),
                     move |content, images, queued, _window, app| {
                         if images.is_empty()
                             && let Some(panel) = weak.upgrade()
@@ -2066,7 +2066,7 @@ impl Panel {
                 );
             }
             if this.is_pending_session() {
-                this.status = "Starting session · you can type now".into();
+                this.status = crate::i18n::tr("Starting session · you can type now").into();
                 this.input
                     .update(cx, |input, cx| input.set_pending_session(true, cx));
             }
@@ -2106,17 +2106,19 @@ impl Panel {
                 session_id: self.session_id.clone(),
             });
             self.record_stop(stop_reason::StopNotice::cancel_requested());
-            self.items.push(Item::Assistant("Stopped the active workflow. Queued prompts are preserved and paused, and no continuation was submitted.".into()));
+            self.items.push(Item::Assistant(
+                crate::i18n::tr("Stopped the active workflow. Queued prompts are preserved and paused, and no continuation was submitted.")
+                    .into(),
+            ));
             cx.notify();
             return true;
         }
         if matches!(trimmed, "/improve status" | "/refactor status") {
             let payload = self.latest_todo_payload().unwrap_or_default();
             self.items.push(Item::Todos(payload));
-            self.items.push(Item::Assistant(format!(
+            self.items.push(Item::Assistant(crate::i18n::tr_fmt(
                 "Session workflow status: {}. Use `{}` to continue existing work.",
-                self.status,
-                trimmed.replace("status", "resume")
+                &[&self.status, &trimmed.replace("status", "resume")],
             )));
             cx.notify();
             return true;
@@ -2146,21 +2148,25 @@ impl Panel {
                 session_id: self.session_id.clone(),
                 model: model.to_string(),
             });
-            self.items
-                .push(Item::Assistant(format!("Switching model to `{model}`…")));
+            self.items.push(Item::Assistant(crate::i18n::tr_fmt(
+                "Switching model to `{}`…",
+                &[model],
+            )));
         } else if let Some(effort) = trimmed.strip_prefix("/effort ").map(str::trim) {
             let effort = effort.to_ascii_lowercase();
             if self.request_effort(&effort, cx) {
                 let input = self.input.clone();
                 cx.defer(move |cx| input.update(cx, |input, cx| input.close_effort_menu(cx)));
-                self.items.push(Item::Assistant(format!(
-                    "Reasoning effort set to `{effort}`."
+                self.items.push(Item::Assistant(crate::i18n::tr_fmt(
+                    "Reasoning effort set to `{}`.",
+                    &[&effort],
                 )));
             }
         } else if let Some(title) = trimmed.strip_prefix("/rename ").map(str::trim) {
             if title.is_empty() {
                 self.items.push(Item::Error(
-                    "Usage: `/rename <session name>` or `/rename --clear`.".into(),
+                    crate::i18n::tr("Usage: `/rename <session name>` or `/rename --clear`.")
+                        .into(),
                 ));
             } else {
                 let title = (title != "--clear").then(|| title.to_string());
@@ -2177,17 +2183,18 @@ impl Panel {
                 self.run_session_operation(SessionOperation::RewindUndo, "Rewind undone.");
             } else if let Ok(index) = target.parse::<usize>() {
                 if index == 0 {
-                    self.items
-                        .push(Item::Error("Rewind numbering starts at 1.".into()));
+                    self.items.push(Item::Error(
+                        crate::i18n::tr("Rewind numbering starts at 1.").into(),
+                    ));
                 } else {
                     self.run_session_operation(
                         SessionOperation::Rewind(index - 1),
-                        format!("Rewound to message {index}."),
+                        crate::i18n::tr_fmt("Rewound to message {}.", &[&index.to_string()]),
                     );
                 }
             } else {
                 self.items.push(Item::Error(
-                    "Usage: `/rewind <message number|undo>`.".into(),
+                    crate::i18n::tr("Usage: `/rewind <message number|undo>`.").into(),
                 ));
             }
         } else {
@@ -2278,19 +2285,21 @@ impl Panel {
                         .map(|keys| format!(" or {keys}"))
                         .unwrap_or_default();
                     self.items.push(Item::Assistant(if ladder.is_empty() {
-                        "Reasoning effort is not available for this model.".into()
+                        crate::i18n::tr("Reasoning effort is not available for this model.").into()
                     } else {
-                        format!(
-                            "Effort: `{current}`. Use `/effort <{}>`{keys} to change it.",
-                            ladder.join("|")
+                        crate::i18n::tr_fmt(
+                            "Effort: `{}`. Use `/effort <{}>`{} to change it.",
+                            &[current, &ladder.join("|"), &keys],
                         )
                     }));
                 }
                 "/rename" => self.items.push(Item::Error(
-                    "Usage: `/rename <session name>` or `/rename --clear`.".into(),
+                    crate::i18n::tr("Usage: `/rename <session name>` or `/rename --clear`.")
+                        .into(),
                 )),
                 "/rewind" => self.items.push(Item::Assistant(
-                    "Use `/rewind <message number>` to rewind, or `/rewind undo` to restore.".into(),
+                    crate::i18n::tr("Use `/rewind <message number>` to rewind, or `/rewind undo` to restore.")
+                        .into(),
                 )),
                 "/commit" => self.submit_command_prompt(
                     "Make interactive, logical commits for the current uncommitted work. Inspect git state first, group related changes into coherent commits, preserve unrelated work, validate appropriately, and report the commits created plus remaining changes.",
@@ -2299,10 +2308,12 @@ impl Panel {
                 "/publish" => {
                     let item = match self.publish_checkout() {
                         Some(_) => Item::Assistant(
-                            "Opened the publish tracker. Commit, push, release, and publish progress appears in its panel.".into(),
+                            crate::i18n::tr("Opened the publish tracker. Commit, push, release, and publish progress appears in its panel.")
+                                .into(),
                         ),
                         None => Item::Error(
-                            "`/publish` is only available in Jcode Desktop self-development sessions.".into(),
+                            crate::i18n::tr("`/publish` is only available in Jcode Desktop self-development sessions.")
+                                .into(),
                         ),
                     };
                     self.items.push(item);
@@ -2311,11 +2322,14 @@ impl Panel {
                     let restart_server = trimmed == "/restart-all";
                     self.items.push(match crate::restart_spawn::spawn_worker(restart_server) {
                         Ok(()) => Item::Assistant(if restart_server {
-                            "Restarting the Jcode server and every Desktop window. Windows, sessions, drafts, and layout come back in a few seconds.".into()
+                            crate::i18n::tr("Restarting the Jcode server and every Desktop window. Windows, sessions, drafts, and layout come back in a few seconds.").into()
                         } else {
-                            "Restarting every Desktop window. Windows, sessions, drafts, and layout come back in a few seconds.".into()
+                            crate::i18n::tr("Restarting every Desktop window. Windows, sessions, drafts, and layout come back in a few seconds.").into()
                         }),
-                        Err(error) => Item::Error(format!("Could not start the restart: {error}")),
+                        Err(error) => Item::Error(crate::i18n::tr_fmt(
+                            "Could not start the restart: {}",
+                            &[&error.to_string()],
+                        )),
                     });
                 }
                 "/commit-push" | "/commit-and-push" => self.submit_command_prompt(
@@ -2456,15 +2470,24 @@ impl Panel {
         }
         self.pending_save_requests -= 1;
         self.items.push(match (error, saved, label) {
-            (Some(error), true, _) => Item::Error(format!("Failed to save session: {error}")),
-            (Some(error), false, _) => Item::Error(format!("Failed to unsave session: {error}")),
-            (None, true, Some(label)) => Item::Assistant(format!(
-                "📌 Session saved as \"{label}\". It will appear at the top of /resume."
+            (Some(error), true, _) => Item::Error(crate::i18n::tr_fmt(
+                "Failed to save session: {}",
+                &[error],
             )),
-            (None, true, None) => {
-                Item::Assistant("📌 Session saved. It will appear at the top of /resume.".into())
-            }
-            (None, false, _) => Item::Assistant("Session removed from saved.".into()),
+            (Some(error), false, _) => Item::Error(crate::i18n::tr_fmt(
+                "Failed to unsave session: {}",
+                &[error],
+            )),
+            (None, true, Some(label)) => Item::Assistant(crate::i18n::tr_fmt(
+                "📌 Session saved as \"{}\". It will appear at the top of /resume.",
+                &[label],
+            )),
+            (None, true, None) => Item::Assistant(
+                crate::i18n::tr("📌 Session saved. It will appear at the top of /resume.").into(),
+            ),
+            (None, false, _) => Item::Assistant(
+                crate::i18n::tr("Session removed from saved.").into(),
+            ),
         });
         true
     }
@@ -2478,7 +2501,8 @@ impl Panel {
             operation,
         });
         self.items.push(Item::Assistant(
-            "Requested the session change. The conversation will refresh after the runtime confirms it.".into(),
+            crate::i18n::tr("Requested the session change. The conversation will refresh after the runtime confirms it.")
+                .into(),
         ));
     }
 
@@ -6142,7 +6166,7 @@ fn render_todo_marker(todo: &TodoCardItem, id: String) -> impl IntoElement {
                 .child(div().size_full().rounded_full().bg(dot))
         })
         .when_some(label, |marker, label| {
-            let tip = format!("Confidence: {label}");
+            let tip = crate::i18n::tr_fmt("Confidence: {}", &[&label]);
             marker.tooltip(move |_, cx| {
                 cx.new(|_| crate::panel::usage::MeterTooltip(tip.clone()))
                     .into()
@@ -6205,7 +6229,7 @@ fn todo_goal_gate_segments(goal: &jcode_base::todo::TodoGoal) -> Vec<TodoGateSeg
     let mut segments = Vec::new();
     if !t::feedback_loop_passes(goal.closed_feedback_loop) {
         segments.push(gate(
-            "Closed feedback loop",
+            crate::i18n::tr("Closed feedback loop"),
             goal.closed_feedback_loop,
             |s| s.as_str(),
             |s| s <= t::FeedbackLoopState::Weak,
@@ -6213,7 +6237,7 @@ fn todo_goal_gate_segments(goal: &jcode_base::todo::TodoGoal) -> Vec<TodoGateSeg
     }
     if !t::feedback_loop_relevance_passes(goal) {
         segments.push(gate(
-            "Relevance",
+            crate::i18n::tr("Relevance"),
             goal.feedback_loop_relevance,
             |s| s.as_str(),
             |s| s == t::FeedbackLoopRelevance::Indirect,
@@ -6221,7 +6245,7 @@ fn todo_goal_gate_segments(goal: &jcode_base::todo::TodoGoal) -> Vec<TodoGateSeg
     }
     if !t::feedback_loop_coverage_passes(goal) {
         segments.push(gate(
-            "Coverage",
+            crate::i18n::tr("Coverage"),
             goal.feedback_loop_coverage,
             |s| s.as_str(),
             |s| s == t::FeedbackLoopCoverage::Narrow,
@@ -6229,7 +6253,7 @@ fn todo_goal_gate_segments(goal: &jcode_base::todo::TodoGoal) -> Vec<TodoGateSeg
     }
     if !t::feedback_loop_traceability_passes(goal) {
         segments.push(gate(
-            "Traceability",
+            crate::i18n::tr("Traceability"),
             goal.feedback_loop_traceability,
             |s| s.as_str(),
             |s| s == t::FeedbackLoopTraceability::Unmapped,
@@ -6238,13 +6262,13 @@ fn todo_goal_gate_segments(goal: &jcode_base::todo::TodoGoal) -> Vec<TodoGateSeg
     if segments.is_empty() {
         segments.push(TodoGateSegment {
             label: "",
-            state: "✓ All quality gates passing".into(),
+            state: crate::i18n::tr("✓ All quality gates passing").into(),
             tone: TodoTone::Ok,
         });
     }
     if let Some(state) = goal.delivery_state {
         segments.push(TodoGateSegment {
-            label: "Delivery",
+            label: crate::i18n::tr("Delivery"),
             state: state.as_str().into(),
             tone: if state >= t::DeliveryState::Delivered {
                 TodoTone::Ok
@@ -6423,7 +6447,10 @@ fn render_transcript_todo(
                                 .child(text_selection::plain(
                                     selection.clone(),
                                     format!("{key}-group-{group_index}"),
-                                    group.unwrap_or("Other").to_uppercase(),
+                                    group
+                                        .map(crate::i18n::tr_dynamic)
+                                        .unwrap_or(crate::i18n::tr("Other"))
+                                        .to_uppercase(),
                                     window,
                                     cx,
                                 )),

@@ -315,10 +315,12 @@ impl Graph {
                             .text_color(t.TEXT)
                             .child(crate::i18n::tr("Swarm graph")),
                     )
-                    .child(format!(
+                    .child(crate::i18n::tr_fmt(
                         "{} sessions · {} running",
-                        nodes.len(),
-                        nodes.iter().filter(|n| n.session.running).count()
+                        &[
+                            &nodes.len().to_string(),
+                            &nodes.iter().filter(|n| n.session.running).count().to_string(),
+                        ],
                     ))
                     .child(
                         div()
@@ -330,11 +332,14 @@ impl Graph {
                             .bg(t.ACCENT_DIM)
                             .text_color(if ready { t.TEXT } else { t.TEXT_DIM })
                             .child(if self.preparing {
-                                "Loading history…".to_string()
+                                crate::i18n::tr("Loading history…").to_string()
                             } else if let Some((elapsed, _)) = playing {
-                                format!("Stop · {:.1}s left", REPLAY_SECONDS - elapsed)
+                                crate::i18n::tr_fmt(
+                                    "Stop · {}s left",
+                                    &[&format!("{:.1}", REPLAY_SECONDS - elapsed)],
+                                )
                             } else {
-                                "Replay 5s".to_string()
+                                crate::i18n::tr("Replay 5s").to_string()
                             })
                             .when(ready, |button| {
                                 button
@@ -371,7 +376,10 @@ impl Graph {
                     .child(crate::i18n::tr("Pending")),
             );
         if let Some((elapsed, replay)) = playing {
-            let caption = replay.caption(elapsed).unwrap_or("Swarm activity");
+            let caption = replay
+                .caption(elapsed)
+                .map(crate::i18n::tr_dynamic)
+                .unwrap_or(crate::i18n::tr("Swarm activity"));
             view = view.child(
                 div()
                     .mx_4()
@@ -383,7 +391,7 @@ impl Graph {
                         div()
                             .truncate()
                             .text_color(t.TEXT)
-                            .child(format!("Replay · {caption}")),
+                            .child(crate::i18n::tr_fmt("Replay · {}", &[caption])),
                     )
                     .child(
                         div().h(px(3.)).rounded_full().bg(t.ACCENT_DIM).child(
@@ -403,9 +411,9 @@ impl Graph {
         if nodes.is_empty() {
             return view
                 .child(div().p_4().child(if state.loaded {
-                    "Session unavailable"
+                    crate::i18n::tr("Session unavailable")
                 } else {
-                    "Loading swarm…"
+                    crate::i18n::tr("Loading swarm…")
                 }))
                 .into_any_element();
         }
@@ -750,8 +758,8 @@ fn worker(
         "{} · {}",
         n.session.title,
         context
-            .map(|_| format!("{label} context used"))
-            .unwrap_or_else(|| "Context unavailable".into())
+            .map(|_| crate::i18n::tr_fmt("{} context used", &[&label]))
+            .unwrap_or_else(|| crate::i18n::tr("Context unavailable").into())
     );
     let mut node = div()
         .opacity(opacity)
@@ -847,7 +855,11 @@ fn worker(
                 .tooltip(move |_, cx| cx.new(|_| MeterTooltip(hint.clone())).into()),
         );
     }
-    let status = if n.session.running { "Running" } else { "Idle" };
+    let status = if n.session.running {
+        crate::i18n::tr("Running")
+    } else {
+        crate::i18n::tr("Idle")
+    };
     node.child(
         div()
             .absolute()
@@ -868,10 +880,13 @@ fn worker(
                     .font_weight(FontWeight::MEDIUM)
                     .child(n.session.title.clone()),
             )
-            .child(div().bg(t.PANEL_BG).px_1().child(format!(
-                "{status} · {}/{} done",
-                n.session.completed_todos(),
-                n.session.todos.len()
+            .child(div().bg(t.PANEL_BG).px_1().child(crate::i18n::tr_fmt(
+                "{} · {}/{} done",
+                &[
+                    status,
+                    &n.session.completed_todos().to_string(),
+                    &n.session.todos.len().to_string(),
+                ],
             ))),
     )
 }

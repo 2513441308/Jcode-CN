@@ -234,7 +234,7 @@ impl Panel {
         let waiting = self.voice.phase == Phase::Routing;
         let pills = action_pills(trace, waiting, self.voice.error.is_some());
         let hidden = pills.len().saturating_sub(COMPACT_ROWS);
-        let decision = self.voice.decision.clone();
+        let decision = self.voice.decision.as_deref().map(display_decision);
         // Rows mirror prompt cards: an outside circular number badge beside a
         // tight tinted paper chip. Rank tints follow the prompt rainbow fade.
         let row = |index: usize, pill: ActionPill| {
@@ -247,7 +247,7 @@ impl Panel {
                 pill.score,
                 match (&decision, pill.winner) {
                     (Some(decision), true) => format!("\n{decision}"),
-                    (None, true) => " · Selected route".into(),
+                    (None, true) => format!(" · {}", crate::i18n::tr("Selected route")),
                     _ => String::new(),
                 }
             );

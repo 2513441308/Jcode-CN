@@ -32,11 +32,11 @@ impl Workspace {
                 let state = request.state.clone();
                 let result = this.update(cx, |this, cx| -> anyhow::Result<()> {
                     let snapshot = match state.as_str() {
-                        "listening" => Some(Snapshot { title: "Listening".into(), levels: Some(std::array::from_fn(|i| ((i * 7 % 23) as f32) / 120.0)), decided: false }),
-                        "transcribing" => Some(Snapshot { title: "Transcribing…".into(), levels: None, decided: false }),
-                        "routing" => Some(Snapshot { title: "Jev is choosing…".into(), levels: None, decided: false }),
-                        "decided" => Some(Snapshot { title: "Jev → Coding agent".into(), levels: None, decided: true }),
-                        "no-speech" => Some(Snapshot { title: "No speech detected".into(), levels: None, decided: true }),
+                        "listening" => Some(Snapshot { title: crate::i18n::tr("Listening").into(), levels: Some(std::array::from_fn(|i| ((i * 7 % 23) as f32) / 120.0)), decided: false }),
+                        "transcribing" => Some(Snapshot { title: crate::i18n::tr("Transcribing…").into(), levels: None, decided: false }),
+                        "routing" => Some(Snapshot { title: crate::i18n::tr("Jev is choosing…").into(), levels: None, decided: false }),
+                        "decided" => Some(Snapshot { title: crate::i18n::tr_fmt("Jev → {}", &[crate::i18n::tr("Coding agent")]), levels: None, decided: true }),
+                        "no-speech" => Some(Snapshot { title: crate::i18n::tr("No speech detected").into(), levels: None, decided: true }),
                         "complete" => None,
                         _ => anyhow::bail!("unknown fixture state"),
                     };

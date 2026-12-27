@@ -182,9 +182,15 @@ fn usage_summary(report: &UsageReport) -> (Option<String>, Option<String>) {
             .find(|(k, _)| k == key)
             .map(|(_, v)| v.as_str())
     };
-    let plan = value("Plan").map(str::to_owned);
+    let plan = value("Plan").map(|plan| {
+        if crate::i18n::active_language() == crate::config::Language::English {
+            plan.to_owned()
+        } else {
+            crate::i18n::tr_fmt("{} plan", &[plan])
+        }
+    });
     if let Some(spend) = value("Local spend (this machine)") {
-        return (Some(spend.to_owned()), plan);
+        return (Some(crate::i18n::tr_dynamic(spend).to_owned()), plan);
     }
     let period = |key: &str| {
         value(key).map(|text| {
@@ -193,14 +199,14 @@ fn usage_summary(report: &UsageReport) -> (Option<String>, Option<String>) {
             } else {
                 dollars(text).unwrap_or_else(|| "n/a".into())
             };
-            format!("{} {amount}", key.to_lowercase())
+            crate::i18n::tr_fmt("{} {}", &[crate::i18n::tr_dynamic(&key.to_lowercase()), &amount])
         })
     };
     let parts: Vec<String> = [period("Today"), period("Lifetime")]
         .into_iter()
         .flatten()
         .collect();
-    let usage = (!parts.is_empty()).then(|| format!("{} (est.)", parts.join(" · ")));
+    let usage = (!parts.is_empty()).then(|| crate::i18n::tr_fmt("{} (est.)", &[&parts.join(" · ")]));
     (usage, plan)
 }
 
@@ -954,8 +960,9 @@ impl Panel {
                         .child(label)
                         .tooltip(move |_, cx| {
                             cx.new(|_| {
-                                super::usage::MeterTooltip(format!(
-                                    "Move {direction} in auto-switch order"
+                                super::usage::MeterTooltip(crate::i18n::tr_fmt(
+                                    "Move {} in auto-switch order",
+                                    &[crate::i18n::tr_dynamic(direction)],
                                 ))
                             })
                             .into()
@@ -1051,7 +1058,7 @@ impl Panel {
                     .tooltip(|_, cx| {
                         cx.new(|_| {
                             super::usage::MeterTooltip(
-                                "Send one small live request through this account to confirm it works. Uses a little quota or credit.".into(),
+                                crate::i18n::tr("Send one small live request through this account to confirm it works. Uses a little quota or credit.").into(),
                             )
                         })
                         .into()

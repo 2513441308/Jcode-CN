@@ -87,7 +87,7 @@ fn limit_row(index: usize, limit: &UsageLimit, theme: &Theme) -> gpui::AnyElemen
         .then(|| limit.usage_percent.clamp(0., 100.));
     let value = used
         .map(|used| format!("{used:.0}%"))
-        .unwrap_or_else(|| "not reported".into());
+        .unwrap_or_else(|| crate::i18n::tr("not reported").into());
     div()
         .debug_selector(move || format!("panel-limit-{index}"))
         .flex()
@@ -397,14 +397,17 @@ impl Panel {
         // Subscription quota lives in the method pill's hover card. Only
         // per-token spend stays inline.
         if let Some((cost, turns)) = self.session_api_cost() {
-            let detail = format!(
-                "{}: estimated API spend for this session, priced from {turns} reported response{} at list rates. Not a bill.",
-                serving_account_label(
-                    self.provider.as_deref(),
-                    self.auth_method.as_deref(),
-                    self.account_label.as_deref()
-                ),
-                if turns == 1 { "" } else { "s" },
+            let detail = crate::i18n::tr_fmt(
+                "{}: estimated API spend for this session, priced from {} reported response{} at list rates. Not a bill.",
+                &[
+                    &serving_account_label(
+                        self.provider.as_deref(),
+                        self.auth_method.as_deref(),
+                        self.account_label.as_deref(),
+                    ),
+                    &turns.to_string(),
+                    if turns == 1 { "" } else { "s" },
+                ],
             );
             row = row.child(
                 div()

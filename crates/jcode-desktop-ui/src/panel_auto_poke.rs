@@ -41,7 +41,9 @@ pub(in crate::panel) fn parse_poke_command(trimmed: &str) -> Option<Result<PokeC
         "/poke on" => Some(Ok(PokeCommand::On)),
         "/poke off" => Some(Ok(PokeCommand::Off)),
         "/poke status" => Some(Ok(PokeCommand::Status)),
-        _ if trimmed.starts_with("/poke ") => Some(Err("Usage: `/poke [on|off|status]`".into())),
+        _ if trimmed.starts_with("/poke ") => {
+            Some(Err(crate::i18n::tr("Usage: `/poke [on|off|status]`").into()))
+        }
         _ => None,
     }
 }
@@ -204,7 +206,10 @@ impl Panel {
                 self.items.push(Item::Error(notice));
             } else if check == PokeCheck::Manual {
                 self.input.update(cx, |input, cx| {
-                    input.set_transient_notice("Waiting for background work to finish.".into(), cx);
+                    input.set_transient_notice(
+                        crate::i18n::tr("Waiting for background work to finish.").into(),
+                        cx,
+                    );
                 });
             }
         }
@@ -257,24 +262,26 @@ impl Panel {
                     self.prompt_queue.auto_poke.start(self.items.len());
                     self.prompt_queue.auto_poke.ready = Some(PokeCheck::Manual);
                     self.send_auto_poke(cx);
-                    "Auto-poke on. Checking todos now.".to_string()
+                    crate::i18n::tr("Auto-poke on. Checking todos now.").to_string()
                 } else {
-                    "Auto-poke on. Unfinished todos and quality checks continue automatically after each response. `/poke off` to stop.".to_string()
+                    crate::i18n::tr(
+                        "Auto-poke on. Unfinished todos and quality checks continue automatically after each response. `/poke off` to stop.",
+                    )
+                    .to_string()
                 }
             }
             PokeCommand::Off => {
                 self.prompt_queue.auto_poke.policy().disable();
                 self.prompt_queue.auto_poke.stop();
-                "Auto-poke off for this session. `/poke on` to resume.".to_string()
+                crate::i18n::tr("Auto-poke off for this session. `/poke on` to resume.").to_string()
             }
-            PokeCommand::Status => format!(
-                "Auto-poke is {} for this session.",
+            PokeCommand::Status => {
                 if self.prompt_queue.auto_poke.policy().is_enabled() {
-                    "on"
+                    crate::i18n::tr("Auto-poke is on for this session.").to_string()
                 } else {
-                    "off"
+                    crate::i18n::tr("Auto-poke is off for this session.").to_string()
                 }
-            ),
+            }
         };
         self.items.push(Item::Assistant(message));
     }

@@ -172,7 +172,7 @@ fn render_shortcut_keys(shortcut: &str, icons: bool) -> gpui::AnyElement {
                     .px_1()
                     .text_size(px(11.0))
                     .text_color(theme.TEXT_DIM)
-                    .child(if part == "/" { "or" } else { part }.to_owned())
+                    .child(crate::i18n::tr_dynamic(if part == "/" { "or" } else { part }).to_owned())
                     .into_any_element()
             } else {
                 div()

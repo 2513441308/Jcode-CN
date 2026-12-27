@@ -243,9 +243,9 @@ impl Panel {
                                 .cursor_pointer()
                                 .hover(|el| el.bg(theme.QUOTE_BG))
                                 .child(if self.image_pane_selected.is_none() {
-                                    "Following latest"
+                                    crate::i18n::tr("Following latest")
                                 } else {
-                                    "Follow latest"
+                                    crate::i18n::tr("Follow latest")
                                 })
                                 .on_click(cx.listener(|this, _, _, cx| {
                                     this.image_pane_selected = None;

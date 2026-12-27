@@ -2539,6 +2539,11 @@ impl Render for PromptInput {
                     .clone()
                     .or_else(|| self.transient_notice.clone())
                     .map(|notice| {
+                        let notice = if notice.as_ref() == PENDING_COMMAND_NOTICE {
+                            crate::i18n::tr_dynamic(notice.as_ref()).to_owned()
+                        } else {
+                            notice.to_string()
+                        };
                         div()
                             .debug_selector(|| "composer-notice".into())
                             .px_3()

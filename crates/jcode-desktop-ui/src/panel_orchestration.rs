@@ -161,7 +161,10 @@ impl Panel {
                             .debug_selector(|| "orchestration-summary".into())
                             .text_size(px(11.))
                             .text_color(Theme::global().TEXT_DIM)
-                            .child(format!("{} live · {running} running", state.sessions.len())),
+                            .child(crate::i18n::tr_fmt(
+                                "{} live · {} running",
+                                &[&state.sessions.len().to_string(), &running.to_string()],
+                            )),
                     ),
             )
             .child(div().flex_1().min_h_0().relative().child(list).child(
@@ -282,7 +285,11 @@ fn status_pill(index: usize, running: bool) -> impl IntoElement {
         .text_size(px(10.))
         .text_color(color)
         .child(div().size(px(6.)).rounded_full().bg(color))
-        .child(if running { "running" } else { "idle" })
+        .child(if running {
+            crate::i18n::tr("Running")
+        } else {
+            crate::i18n::tr("Idle")
+        })
 }
 
 fn render_todo(todo: &UnfinishedTodo) -> impl IntoElement {

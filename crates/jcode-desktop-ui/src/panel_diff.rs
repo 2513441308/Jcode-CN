@@ -213,6 +213,16 @@ fn status_letter(kind: &str) -> (&'static str, gpui::Rgba) {
     }
 }
 
+/// Localized diff kind label, matching the tool's English kind names.
+fn status_label(kind: &str) -> String {
+    match kind {
+        "Added" | "Deleted" | "Renamed" | "Modified" => {
+            crate::i18n::tr_dynamic(kind).to_owned()
+        }
+        other => other.to_owned(),
+    }
+}
+
 fn counts(file: &FileDiff) -> gpui::Div {
     div()
         .flex()
@@ -700,7 +710,7 @@ impl Panel {
                         .child(div().debug_selector(|| "diff-selected-path".into()).text_size(px(12.)).font_family(theme.FONT_MONO).text_color(theme.TEXT).child(file.path.clone()))
                         .when_some(file.previous_path.clone(), |el, path| el.child(div().text_size(px(10.)).text_color(theme.TEXT_DIM).child(crate::i18n::tr_fmt("Previously {}", &[&path]))))
                         .child(div().flex().items_center().gap_3().text_size(px(11.))
-                            .child(div().text_color(theme.TEXT_DIM).child(file.kind.clone())).child(counts(file))
+                            .child(div().text_color(theme.TEXT_DIM).child(status_label(&file.kind))).child(counts(file))
                             .child(div().id("diff-copy")
                                         .debug_selector(|| "diff-copy".into()).ml_auto().cursor_pointer().text_color(theme.ACCENT).child(crate::i18n::tr("Copy diff"))
                                 .on_mouse_down(gpui::MouseButton::Left, move |_, _, cx| {
