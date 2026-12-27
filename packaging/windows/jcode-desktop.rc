@@ -1,0 +1,4 @@
+// Windows resources for Jcode Desktop.
+// Resource ID 1 is the application icon: GPUI's Windows backend loads it with
+// LoadImageW(GetModuleHandleW(NULL), MAKEINTRESOURCE(1), IMAGE_ICON, ...).
+1 ICON "assets/app-icon/icon.ico"

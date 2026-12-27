@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-labelledby="title desc">
+<title id="title">Jcode Desktop</title>
+<desc id="desc">A red letter J on a yellow-to-blue gradient rounded square.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFCC30"/>
+    <stop offset="0.34" stop-color="#FFBE2C"/>
+    <stop offset="0.52" stop-color="#FF9640"/>
+    <stop offset="0.68" stop-color="#7896FF"/>
+    <stop offset="1" stop-color="#2868F5"/>
+  </linearGradient>
+  <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FF4C3C"/>
+    <stop offset="1" stop-color="#CE1C28"/>
+  </linearGradient>
+</defs>
+<rect x="0" y="0" width="1024" height="1024" rx="232" ry="232" fill="url(#bg)"/>
+<path d="M 707 210 L 707 560 A 195 195 0 0 1 317 560" fill="none" stroke="url(#red)" stroke-width="150" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -30,6 +30,11 @@ fn main() {
     } else if target.ends_with("windows-gnu") || target.ends_with("windows-gnullvm") {
         println!("cargo:rustc-link-arg-bins=-Wl,--stack,8388608");
     }
+    // Embed the application icon into the Windows executable as resource ID 1,
+    // which is what GPUI's Windows backend loads for the window/taskbar icon.
+    if target.ends_with("windows-msvc") {
+        embed_windows_icon();
+    }
     if !target.ends_with("apple-darwin") {
         return;
     }
@@ -74,4 +79,70 @@ fn main() {
         object.display()
     );
     println!("cargo:rustc-link-lib=framework=AppKit");
+}
+
+/// Compile `packaging/windows/jcode-desktop.rc` with the Windows SDK resource
+/// compiler and link the resulting object into the Desktop binary. Missing SDK
+/// tooling is a hard error on Windows so a release never ships icon-less.
+fn embed_windows_icon() {
+    let out = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR was not set by Cargo"));
+    let rc_file = PathBuf::from("packaging/windows/jcode-desktop.rc");
+    let ico_file = PathBuf::from("assets/app-icon/icon.ico");
+    println!("cargo:rerun-if-changed={}", rc_file.display());
+    println!("cargo:rerun-if-changed={}", ico_file.display());
+    let rc = find_resource_compiler().expect(
+        "Windows resource compiler rc.exe not found (install the Windows SDK or set RC)",
+    );
+    let res = out.join("jcode-desktop-icon.res");
+    let status = Command::new(&rc)
+        .arg("/nologo")
+        .arg("/fo")
+        .arg(&res)
+        .arg(&rc_file)
+        .current_dir(env::var_os("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR was not set"))
+        .status()
+        .unwrap_or_else(|error| panic!("failed to run {}: {error}", rc.display()));
+    assert!(status.success(), "resource compiler failed for {}", rc_file.display());
+    println!("cargo:rustc-link-arg-bins={}", res.display());
+}
+
+fn find_resource_compiler() -> Option<PathBuf> {
+    if let Some(rc) = env::var_os("RC") {
+        let path = PathBuf::from(rc);
+        if path.is_file() {
+            return Some(path);
+        }
+    }
+    let kits = env::var_os("WindowsSdkDir")
+        .map(PathBuf::from)
+        .or_else(|| {
+            let output = Command::new("powershell")
+                .args([
+                    "-NoProfile",
+                    "-Command",
+                    r"(Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows Kits\Installed Roots' -ErrorAction SilentlyContinue).KitsRoot10",
+                ])
+                .output()
+                .ok()?;
+            let root = String::from_utf8_lossy(&output.stdout).trim().to_owned();
+            (!root.is_empty()).then(|| PathBuf::from(root))
+        });
+    let kits = kits?;
+    let bin = kits.join("bin");
+    let mut versions: Vec<PathBuf> = std::fs::read_dir(&bin)
+        .ok()?
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .filter(|path| path.is_dir())
+        .collect();
+    versions.sort();
+    versions.reverse();
+    for version in versions {
+        for arch in ["x64", "x86"] {
+            let candidate = version.join(arch).join("rc.exe");
+            if candidate.is_file() {
+                return Some(candidate);
+            }
+        }
+    }
+    None
 }

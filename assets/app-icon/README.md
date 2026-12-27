@@ -1,23 +1,24 @@
-# Jcode app icon
+# Jcode Desktop app icon
 
-The canonical desktop logo is `../icons/jcode.svg`: the website's 76-cell
-halftone donut, with 3,344 circle elements. The old traced-path SVG and
-50-cell app image have been replaced, not retained as alternate logos.
+The application icon is a red geometric **J** on a yellow-to-blue gradient
+rounded square:
 
-`icon-1024.png` is a raster fallback of that same mark. Keep it for the Linux,
-FreeBSD, Windows, and macOS packaging scripts, which require PNG input.
-Provider logos and unrelated UI icons in `../icons/` are not Jcode variants.
+- `icon-1024.png` — 1024×1024 RGBA raster used by the Linux, FreeBSD, Windows
+  and macOS packaging scripts.
+- `icon.svg` — vector source matching the raster.
+- `icon.ico` — multi-size Windows icon (16–256 px), embedded into
+  `jcode-desktop.exe` as resource ID 1 by `build.rs` via
+  `packaging/windows/jcode-desktop.rc`.
+- `../icons/jcode.svg` — the same design as a 512-unit in-app mark used for the
+  Jcode account logo, assistant avatar and sign-in screen.
 
-To sync after regenerating the website's brand assets, from the desktop root:
-
-```sh
-cp ../jcode-website/public/brand/jcode-mark.svg assets/icons/jcode.svg
-cp ../jcode-website/public/brand/jcode-mark-1024.png assets/app-icon/icon-1024.png
-python3 -m unittest discover -s tests -p test_brand_assets.py
-```
-
-To regenerate the packaging PNG directly from the desktop SVG:
+Regenerate all of the above from the desktop root:
 
 ```sh
-rsvg-convert -w 1024 -h 1024 -b none assets/icons/jcode.svg -o assets/app-icon/icon-1024.png
+python scripts/generate-app-icon.py
+python -m unittest tests.test_brand_assets
 ```
+
+The generator draws the gradient, the J, its shadow and the rounded corners
+with Pillow; the SVG files are written from the same geometry so the raster and
+vector stay in sync.
