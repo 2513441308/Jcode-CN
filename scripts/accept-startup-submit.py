@@ -53,7 +53,7 @@ def main():
     ssh = root / "bin/ssh"
     ssh.write_text(f'#!/bin/bash\nexec /usr/bin/ssh -F {shlex.quote(str(ssh_config))} "$@" 2> >(tee -a {shlex.quote(str(root / "ssh-stderr.log"))} >&2)\n')
     ssh.chmod(0o700)
-    (root / "desktop.toml").write_text('[appearance]\nlayout_mode="folder_tabs"\ntheme="warm-neutral"\n[workspace]\naccount_sign_in_handled=true\ncoaching_hints=false\ndefault_remote_host="enter-unavailable"\nremote_hosts=["enter-unavailable"]\n')
+    (root / "desktop.toml").write_text('[appearance]\nlayout_mode="folder_tabs"\ntheme="warm-neutral"\n[workspace]\ncoaching_hints=false\ndefault_remote_host="enter-unavailable"\nremote_hosts=["enter-unavailable"]\n')
     (root / "jcode/config.toml").write_text("[features]\nmemory=false\n")
     processes, logs = [], []
     report = {"real_desktop": str(desktop), "real_cli": str(cli), "fixture_mode": False,

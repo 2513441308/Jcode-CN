@@ -185,7 +185,7 @@ def main():
             fds = [os.readlink(f) for f in Path(f'/proc/{pid}/fd').iterdir() if f.is_symlink()]
             check(f'live compositor {pid} did not open the virtual key', node not in fds)
         (root / 'jcode/config.toml').write_text(
-            f'[desktop.workspace]\naccount_sign_in_handled = true\n\n'
+            f'[desktop.workspace]\n\n\n'
             f'[desktop.voice]\nglobal_hold = true\nglobal_devices = ["{node}"]\n')
         # 3. Private compositor with a focused foreign app.
         launch('sway', ['sway', '--config', str(root / 'sway.config')], extra=sway_env)

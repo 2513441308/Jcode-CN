@@ -7,9 +7,6 @@
 #[path = "workspace_commands.rs"]
 mod commands;
 
-#[path = "workspace_account_sign_in.rs"]
-mod account_sign_in;
-
 #[path = "workspace_applets.rs"]
 pub(crate) mod applets;
 
@@ -56,10 +53,6 @@ mod notifications;
 #[path = "workspace_change_review.rs"]
 pub(crate) mod change_review;
 
-#[path = "sidebar_account_menu.rs"]
-mod account_menu;
-#[path = "sidebar_account.rs"]
-mod sidebar_account;
 #[path = "sidebar_edits.rs"]
 mod sidebar_edits;
 #[path = "sidebar_gesture.rs"]
@@ -779,8 +772,6 @@ pub struct Workspace {
     sidebar_resizing: bool,
     // Launch-only chrome. Reload snapshots must never re-open the notice.
     show_beta_notice: bool,
-    account_sign_in: account_sign_in::State,
-    account_menu: account_menu::State,
     compact_sidebar_open: bool,
     compact_sidebar_motion: responsive::VisibilityMotion,
     sidebar_hover_open: bool,
@@ -1126,8 +1117,6 @@ impl Workspace {
             launch: launch.clone(),
             resume: None,
             show_beta_notice: snapshot.is_none() && !single_panel,
-            account_sign_in: account_sign_in::State::startup(),
-            account_menu: account_menu::State::startup(),
             show_minimap: false,
             layout_mode: crate::config::get().appearance.layout_mode,
             folder_frame: Default::default(),
@@ -1232,11 +1221,6 @@ impl Workspace {
             _performance_task: performance_task,
             _live_profile_task: crate::live_profile::spawn(window, cx),
         };
-        // A direct session launch should show the conversation, not the
-        // optional welcome demo. Don't dismiss it for ordinary launches.
-        if requested_session.is_some() {
-            workspace.account_sign_in.visible = false;
-        }
         if let Some(snapshot) = snapshot {
             workspace.apply_snapshot(snapshot, cx);
         } else if harness::screenshot_mode()
@@ -1448,7 +1432,6 @@ impl Workspace {
         }
         workspace.start_preview_control(cx);
         workspace.start_global_voice(window, cx);
-        workspace.detect_account_imports(cx);
         workspace
     }
 
@@ -1523,8 +1506,6 @@ impl Workspace {
             launch: Default::default(),
             resume: None,
             show_beta_notice: false,
-            account_sign_in: account_sign_in::State::default(),
-            account_menu: account_menu::State::default(),
             show_sidebar: true,
             sidebar_custom_width: SIDEBAR_WIDTH,
             sidebar_resizing: false,
@@ -2052,7 +2033,7 @@ impl Workspace {
             window.focus(&state.search.focus_handle(cx), cx);
             return;
         }
-        if self.account_sign_in.visible || self.onboarding_launch.error.is_some() {
+        if self.onboarding_launch.error.is_some() {
             window.focus(&self.focus_handle, cx);
             return;
         }
@@ -4421,7 +4402,7 @@ impl Workspace {
 
     pub fn focus_active(&self, window: &mut Window, cx: &mut App) {
         // Runtime updates must not move focus behind a launch-only modal.
-        if self.account_sign_in.visible || self.onboarding_launch.error.is_some() {
+        if self.onboarding_launch.error.is_some() {
             window.focus(&self.focus_handle, cx);
             return;
         }
@@ -6923,7 +6904,6 @@ impl Workspace {
                         |el| el.child(self.render_sidebar_scrollbar(cx)),
                     ),
             )
-            .child(self.render_sidebar_account(cx))
             .into_any_element()
     }
 
@@ -7276,43 +7256,6 @@ impl Workspace {
                 if has_resets {
                     details = details.child(pills);
                 }
-                if let Some((label, url)) = account.upgrade_offer() {
-                    details = details.child(
-                        div().mt(px(3.0)).flex().child(
-                            div()
-                                .id(("account-upgrade", index))
-                                .debug_selector({
-                                    let id = account.id.clone();
-                                    move || format!("account-{id}-upgrade")
-                                })
-                                .flex_none()
-                                .px(px(8.0))
-                                .h(px(16.0))
-                                .flex()
-                                .items_center()
-                                .rounded_full()
-                                .cursor_pointer()
-                                .text_size(px(9.0))
-                                .bg(Theme::global().WARN.opacity(0.16))
-                                .text_color(Theme::global().WARN)
-                                .hover(|el| el.bg(Theme::global().WARN.opacity(0.26)))
-                                .tooltip(|_, cx| {
-                                    cx.new(|_| {
-                                        remotes::HeaderTooltip(
-                                            crate::i18n::tr("Opens Jcode pricing in your browser. Nothing is purchased here.")
-                                                .into(),
-                                        )
-                                    })
-                                    .into()
-                                })
-                                .on_click(move |_, _, cx| {
-                                    cx.stop_propagation();
-                                    cx.open_url(&url);
-                                })
-                                .child(label),
-                        ),
-                    );
-                }
             }
 
             if account.shows_oauth_history() {
@@ -7387,8 +7330,7 @@ impl Workspace {
 
             // Rows with history or a reset pill need more than the compact height.
             let grows = account.shows_oauth_history()
-                || (available && account.offerable_resets().next().is_some())
-                || (available && account.upgrade_offer().is_some());
+                || (available && account.offerable_resets().next().is_some());
             list = list.child(
                 div()
                     .flex_none()
@@ -7732,8 +7674,6 @@ impl Workspace {
         }
         let applet_settings = self.render_applet_settings(cx);
         settings
-            .child(self.render_account_settings(cx))
-            .child(self.render_account_email_setting(cx))
             .child(self.render_sound_settings(cx))
             .children(applet_settings)
             .when(!self.single_panel, |el| {
@@ -8637,12 +8577,6 @@ impl Render for Workspace {
                 true,
             );
         }
-        if self.account_sign_in.visible {
-            self.dump_state(window, cx);
-            let content = self.render_account_sign_in(window, cx);
-            let root = self.voice_modal_root(content, cx);
-            return crate::window_caption::wrap(root, window, true);
-        }
         if self.resume.is_some() {
             self.dump_state(window, cx);
             let root = self.render_resume(cx);
@@ -8942,7 +8876,6 @@ impl Render for Workspace {
                 if this.focus_handle.is_focused(window)
                     && !this.overview
                     && !this.overview_progress.is_animating()
-                    && !this.account_sign_in.visible
                     && !this.show_beta_notice
                     && this.onboarding_launch.error.is_none()
                     && this.rename_editor.is_none()
@@ -12164,53 +12097,6 @@ mod tests {
     }
 
     #[gpui::test]
-    fn jcode_account_row_shows_daily_limits_and_upgrade_pill(cx: &mut gpui::TestAppContext) {
-        let (workspace, vcx) =
-            cx.add_window_view(|_, cx| Workspace::for_test(learning::Coach::new(), cx));
-        // Real `jcode usage --json` shape captured from the live gateway.
-        let usage = r#"{"providers":[{"provider_name":"Jcode subscription","limits":[
-            {"name":"Memory recall (daily)","usage_percent":100.0,"reset_in":"19h 34m"},
-            {"name":"Browser automation (daily)","usage_percent":0.1,"reset_in":"19h 34m"}
-          ],"extra_info":[["Plan","Plus"],["Upgrade","Pro raises daily limits: https://jcode.sh/pricing"]]}]}"#;
-        workspace.update(vcx, |w, cx| {
-            w.sidebar_view = SidebarView::Accounts;
-            w.accounts = accounts::parse(
-                r#"{"providers":[
-                {"id":"jcode","display_name":"Jcode","status":"available","auth_kind":"API key"}
-            ]}"#,
-            )
-            .unwrap();
-            accounts::merge_usage_for_tests(&mut w.accounts, usage);
-            cx.notify();
-        });
-        vcx.run_until_parked();
-        let row = vcx.debug_bounds("account-jcode").unwrap();
-        let memory = vcx.debug_bounds("account-jcode-limit-0").unwrap();
-        let pill = vcx.debug_bounds("account-jcode-upgrade").unwrap();
-        assert!(memory.top() >= row.top() && memory.bottom() <= row.bottom());
-        assert!(
-            pill.top() >= row.top() && pill.bottom() <= row.bottom(),
-            "pill clipped: {pill:?} in {row:?}"
-        );
-        assert_eq!(
-            workspace.read_with(vcx, |w, _| w.accounts[0].upgrade_offer()),
-            Some((
-                "Pro raises daily limits".into(),
-                "https://jcode.sh/pricing".into()
-            ))
-        );
-        // Below the hint threshold `jcode usage` omits Upgrade and no pill renders.
-        workspace.update(vcx, |w, cx| {
-            w.accounts[0].usage_reports[0]
-                .extra_info
-                .retain(|(key, _)| key != "Upgrade");
-            cx.notify();
-        });
-        vcx.run_until_parked();
-        assert!(vcx.debug_bounds("account-jcode-upgrade").is_none());
-    }
-
-    #[gpui::test]
     fn accounts_oauth_history_renders_named_periods_and_unavailable_state(
         cx: &mut gpui::TestAppContext,
     ) {
@@ -12459,15 +12345,6 @@ mod tests {
                     ],
                 },
                 accounts::Account {
-                    id: "jcode".into(),
-                    display_name: "Jcode".into(),
-                    status: "expired".into(),
-                    auth_kind: "API key".into(),
-                    method: "API key (`JCODE_API_KEY`)".into(),
-                    usage_reports: Vec::new(),
-                    limits: Vec::new(),
-                },
-                accounts::Account {
                     id: "antigravity".into(),
                     display_name: "Antigravity".into(),
                     status: "available".into(),
@@ -12497,16 +12374,9 @@ mod tests {
             accounts::logo("openai").is_some(),
             "openai must have a vendored logo"
         );
-        assert!(
-            accounts::logo("jcode").is_some(),
-            "Jcode Subscription must use the donut logo, not a lettermark"
-        );
         let openai_row = vcx
             .debug_bounds("account-openai")
             .expect("the OpenAI account row should have painted");
-        let jcode_row = vcx
-            .debug_bounds("account-jcode")
-            .expect("the Jcode account row and donut should have painted");
         let first_limit = vcx
             .debug_bounds("account-openai-limit-0")
             .expect("the first usage limit should paint");
@@ -12516,11 +12386,6 @@ mod tests {
         assert!(
             vcx.debug_bounds("account-openai-limit-2").is_none(),
             "additional quotas should be hidden to keep the account compact"
-        );
-        assert!(
-            vcx.debug_bounds("account-jcode-limit-unavailable")
-                .is_none(),
-            "missing quota data should not add a second line"
         );
         assert!(
             vcx.debug_bounds("account-antigravity-limit-0").is_some(),
@@ -12541,10 +12406,6 @@ mod tests {
         assert_eq!(
             first_limit.size.width, second_limit.size.width,
             "each quota column should retain a readable width"
-        );
-        assert!(
-            openai_row.origin.y < jcode_row.origin.y,
-            "available accounts should be listed above expired ones"
         );
     }
 

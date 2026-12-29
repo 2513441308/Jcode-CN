@@ -128,7 +128,7 @@ def main():
     env['PATH'] = str(Path(jcode).parent) + ':/usr/bin:/bin'
     env['VK_DRIVER_FILES'] = str(next(Path('/usr/share/vulkan/icd.d').glob('lvp_icd*.json')))
     (root / 'desktop.toml').write_text(
-        '[workspace]\ncoaching_hints = false\naccount_sign_in_handled = true\n')
+        '[workspace]\ncoaching_hints = false\n\n')
     processes, logs = [], []
 
     def launch(name, command, **kwargs):

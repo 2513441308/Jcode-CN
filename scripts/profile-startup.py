@@ -78,7 +78,7 @@ def sample_env(root, jcode, driver, timeout, trace_startup=False, software_prese
                     f'exec {shlex.quote(str(jcode))} --no-update --no-selfdev "$@"\n')
     shim.chmod(0o700)
     (root / 'desktop.toml').write_text(
-        '[workspace]\ncoaching_hints = false\naccount_sign_in_handled = true\n')
+        '[workspace]\ncoaching_hints = false\n\n')
     env = isolated_env(root)
     env.pop('JCODE_DESKTOP_SCREENSHOT', None)
     if not driver.name.startswith('lvp'):

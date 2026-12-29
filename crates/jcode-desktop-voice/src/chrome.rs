@@ -130,7 +130,7 @@ pub fn short_voice_status(error: &str) -> String {
     } else if lower.starts_with("unable to reach the voice transcription service") {
         jcode_desktop_ui_core::i18n::tr("Nari unreachable · Check connection").into()
     } else if lower.starts_with("sign in to jcode") {
-        jcode_desktop_ui_core::i18n::tr("Sign in to Jcode").into()
+        jcode_desktop_ui_core::i18n::tr("Voice unavailable").into()
     } else if lower.starts_with("voice transcription is unavailable for this subscription") {
         jcode_desktop_ui_core::i18n::tr("Voice unavailable on this plan").into()
     } else if lower.starts_with("audio must be a nonempty mono pcm16 wav") {
@@ -323,7 +323,7 @@ mod tests {
             ),
             (
                 "Sign in to Jcode to use voice transcription",
-                "Sign in to Jcode",
+                "Voice unavailable",
             ),
         ] {
             assert_eq!(global_pill_error(error), label);

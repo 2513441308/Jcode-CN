@@ -1869,8 +1869,7 @@ impl Panel {
                             return;
                         }
                         if images.is_empty()
-                            && (crate::commands::is_accounts_command(&content)
-                                || content.trim() == "/subscribe")
+                            && crate::commands::is_accounts_command(&content)
                             && let Some(panel) = weak.upgrade()
                         {
                             _window.dispatch_action(

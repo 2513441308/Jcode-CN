@@ -6,7 +6,6 @@ use jcode_sdk::api::{RuntimeCommand, RuntimeCommandOutput};
 enum SpecialCommand {
     Runtime(RuntimeCommand, Vec<String>),
     Support,
-    Subscribe,
     SwarmPrompt,
     Dictation,
     Jarvis,
@@ -50,10 +49,6 @@ fn parse_special_command(content: &str) -> Option<SpecialCommand> {
         "/support" => exact(
             Support,
             crate::i18n::tr("Usage: `/support`. Opens a diagnostic email draft, never sends it."),
-        ),
-        "/subscribe" => exact(
-            Subscribe,
-            crate::i18n::tr("Usage: `/subscribe`. Opens the native account dialog."),
         ),
         "/swarm-prompt" => exact(SwarmPrompt, crate::i18n::tr("Usage: `/swarm-prompt`.")),
         "/dictate" | "/dictation" => exact(Dictation, crate::i18n::tr("Usage: `/dictate` or `/dictation`.")),
@@ -162,11 +157,6 @@ impl Panel {
                 );
                 cx.open_url(&url);
                 self.items.push(Item::Assistant(crate::i18n::tr_fmt("Opened a support email draft for `support@jcode.sh`. Nothing was sent. If your mail app did not open, copy this draft:\n\n{}", &[&body])));
-            }
-            SpecialCommand::Subscribe => {
-                // Composer dispatches OpenAccounts before pending-session handling.
-                // Direct callers still get useful subscription information, never a charge.
-                self.items.push(Item::Assistant(crate::i18n::tr("Subscribe through the native Accounts dialog: choose Jcode, review the plan, then explicitly confirm checkout. `/account` opens that dialog. No checkout or payment was started.").into()));
             }
             SpecialCommand::SwarmPrompt => {
                 if crate::harness::remote_host(&self.session_id).is_some() {

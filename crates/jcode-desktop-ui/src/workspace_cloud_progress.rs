@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 use crate::theme::Theme;
 
 const LABELS: [&str; 5] = [
-    "Jcode account",
+    "Cloud access",
     "Cloud machine",
     "Jcode installed",
     "Secure connection",
@@ -222,7 +222,7 @@ mod tests {
     #[test]
     fn checklist_early_error_does_not_claim_machine_ready() {
         let mut progress = Progress::default();
-        progress.observe("Sign in to your Jcode account to use Jcode Cloud.", true);
+        progress.observe("Jcode Cloud is unavailable.", true);
         assert_eq!(progress.row(0), ("!", "Failed"));
         assert_eq!(progress.row(1), ("○", "Waiting"));
         assert_eq!(progress.row(4), ("○", "Waiting"));

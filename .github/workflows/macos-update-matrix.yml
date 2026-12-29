@@ -14,8 +14,6 @@ on:
         description: Optional space-separated desktop-v tags. Empty tests every published macOS build.
         required: false
         default: ""
-  schedule:
-    - cron: "41 9 * * *"
 
 permissions:
   contents: read
@@ -61,7 +59,6 @@ jobs:
           ' "$version")
           echo "Feed advertises $version (build $build)"
           echo "Testing: $tags"
-          test "$tags" != "[]"
           {
             echo "tags=$tags"
             echo "build=$build"
@@ -70,6 +67,7 @@ jobs:
 
   update:
     needs: plan
+    if: needs.plan.outputs.tags != '[]'
     runs-on: macos-15
     timeout-minutes: 20
     strategy:

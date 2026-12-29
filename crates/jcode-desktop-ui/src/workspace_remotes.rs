@@ -409,17 +409,6 @@ impl Workspace {
                                         ),
                                 )
                             })
-                            .when(cloud && failed, |el| {
-                                el.child(div()
-                                    .id("pending-cloud-account")
-                                    .debug_selector(|| "pending-cloud-account".into())
-                                    .px_3().py_1().rounded_full().bg(theme.ACCENT_DIM)
-                                    .cursor_pointer().child(crate::i18n::tr("Jcode account"))
-                                    .on_click(|_, _, cx| {
-                                        cx.stop_propagation();
-                                        cx.open_url("https://jcode.sh/account");
-                                    }))
-                            })
                             .when(remote, |el| {
                                 el.child(
                                     div()

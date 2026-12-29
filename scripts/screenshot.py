@@ -44,15 +44,6 @@ def main():
                         help="render an offline Desktop release status in the workspace top bar")
     parser.add_argument("--update-clicked", action="store_true",
                         help="show the version pill just after the user clicked it to check for updates")
-    parser.add_argument("--account-sign-in", action="store_true",
-                        help="show optional first-launch account sign-in without network access")
-    parser.add_argument("--account-sign-in-no-emails", action="store_true",
-                        help="with --account-sign-in, detect no emails so the typed field shows")
-    parser.add_argument("--account-menu", nargs="?", const="subscribed", choices=("subscribed", "none"),
-                        help="open the in-app Jcode account menu with an offline signed-in fixture "
-                             "(none: no plan yet, shows the upgrade choices)")
-    parser.add_argument("--account-sign-in-interact", action="store_true",
-                        help="verify account welcome, waiting, skip and Settings re-entry offline")
     parser.add_argument("--beta-notice", action="store_true",
                         help="capture the initial beta overlay instead of dismissing it")
     parser.add_argument("--beta-notice-interact", action="store_true",
@@ -67,8 +58,6 @@ def main():
                         help="verify Enter, retry and local fallback for an offline pending startup")
     parser.add_argument("--cloud-startup", choices=("connecting", "failed"),
                         help="render managed Jcode Cloud unavailability without cloud operations (both modes currently unavailable)")
-    parser.add_argument("--onboarding-interact", action="store_true",
-                        help="exercise real production first-run Welcome, Skip, accounts, and cleanup on private Xvfb")
     parser.add_argument("--sounds-interact", action="store_true",
                         help="verify sound opt-in, preview, and saved mute on the private display")
     parser.add_argument("--rename-interact", action="store_true",
@@ -167,25 +156,12 @@ def main():
     parser.add_argument("--selection-drag", nargs=4, type=int, metavar=("X1", "Y1", "X2", "Y2"),
                         help="drag a native text selection on the private display before capture")
     args = parser.parse_args()
-    if args.onboarding_interact:
-        others = any(value for key, value in vars(args).items()
-                     if key.endswith("_interact") and key != "onboarding_interact")
-        if (others or args.preview_state or args.account_sign_in or args.beta_notice
-                or args.panels != 1 or args.learn_stage is not None or args.focus_panel is not None
-                or args.changelog or args.notification or args.swarm or args.worktrees
-                or args.cloud_startup or args.release_status or args.mermaid_source
-                or args.transcript != "all" or args.theme != "warm-neutral"
-                or args.layout_mode != "folder_tabs" or args.ai_font or args.scroll_up):
-            parser.error("onboarding-interact runs production first-run alone, without fixtures or other interactions")
-        from onboarding_real_acceptance import run
-        run(args.output, args.binary, args.no_build, args.size)
-        return
     if args.accounts_sidebar_interact:
         others = any(value for key, value in vars(args).items()
                      if key.endswith("_interact") and key != "accounts_sidebar_interact")
         if (others or args.panels != 1 or args.size != "1440x1000"
                 or args.layout_mode != "folder_tabs" or args.preview_state
-                or args.account_sign_in or args.beta_notice):
+                or args.beta_notice):
             parser.error("accounts-sidebar-interact requires one panel, default size, folder tabs, and no other interactions or overlays")
         if not shutil.which("xdotool") or not shutil.which("tesseract"):
             parser.error("accounts-sidebar-interact requires xdotool and tesseract")
@@ -196,7 +172,7 @@ def main():
                 or args.theme != "warm-neutral" or args.layout_mode != "folder_tabs"
                 or args.focus_panel is not None or args.learn_stage is not None
                 or args.preview_state is not None or args.changelog or args.notification
-                or args.account_sign_in or args.beta_notice):
+                or args.beta_notice):
             parser.error("image-pane-interact requires --transcript image, default size/theme/layout, one panel, and no other interactions or overlays")
         if not shutil.which("xdotool") or not shutil.which("tesseract"):
             parser.error("image-pane-interact requires xdotool and tesseract")
@@ -208,13 +184,13 @@ def main():
                 or args.transcript != "all" or args.focus_panel is not None
                 or args.learn_stage is not None or args.preview_state is not None
                 or args.changelog or args.notification or args.worktrees
-                or args.account_sign_in or args.beta_notice or args.ai_font):
+                or args.beta_notice or args.ai_font):
             parser.error("swarm-interact requires the default single-panel size/theme/layout/transcript and no other interactions or overlays")
         if not shutil.which("xdotool") or not shutil.which("tesseract"):
             parser.error("swarm-interact requires xdotool and tesseract")
         args.swarm = True
     if args.cloud_startup and (args.transcript != "empty" or args.panels != 1
-            or args.preview_state or args.changelog or args.account_sign_in
+            or args.preview_state or args.changelog
             or any(value for key, value in vars(args).items() if key.endswith("_interact"))):
         parser.error("cloud-startup requires --transcript empty, one panel, and no other interactive fixture")
     if args.beta_notice_interact and not shutil.which("tesseract"):
@@ -231,7 +207,7 @@ def main():
                 or args.layout_mode != "folder_tabs" or args.focus_panel is not None
                 or args.learn_stage is not None or args.preview_state is not None
                 or args.changelog or args.notification or args.swarm or args.worktrees
-                or args.account_sign_in):
+               ):
             parser.error("pending-interact requires --transcript empty and the default single-panel fixture without overlays")
         if not shutil.which("xdotool") or not shutil.which("tesseract"):
             parser.error("pending-interact requires xdotool and tesseract")
@@ -264,13 +240,6 @@ def main():
             parser.error("tab-actions-interact requires --transcript empty and the default single-tab fixture")
         if not shutil.which("xdotool") or not shutil.which("tesseract"):
             parser.error("tab-actions-interact requires xdotool and tesseract")
-    if args.account_sign_in or args.account_sign_in_interact:
-        others = any(value for key, value in vars(args).items()
-                     if key.endswith("_interact") and key != "account_sign_in_interact")
-        if others or args.panels != 1 or args.learn_stage is not None or args.preview_state or args.beta_notice:
-            parser.error("account-sign-in requires one panel and no other interaction or overlay modes")
-        if args.account_sign_in_interact and (args.size != "1440x1000" or not shutil.which("tesseract")):
-            parser.error("account-sign-in-interact requires the default size and tesseract")
     if args.slash_interact:
         others = any(value for key, value in vars(args).items()
                      if key.endswith("_interact") and key != "slash_interact")
@@ -509,14 +478,6 @@ def main():
             env["JCODE_DESKTOP_SCREENSHOT_PENDING"] = "1"
         if args.cloud_startup:
             env["JCODE_DESKTOP_SCREENSHOT_CLOUD_STARTUP"] = args.cloud_startup
-        if args.account_sign_in or args.account_sign_in_interact:
-            env["JCODE_DESKTOP_SCREENSHOT_ACCOUNT_SIGN_IN"] = "1"
-        if args.account_sign_in_no_emails:
-            env["JCODE_DESKTOP_SCREENSHOT_ACCOUNT_NO_EMAILS"] = "1"
-        if args.account_menu:
-            env["JCODE_DESKTOP_SCREENSHOT_ACCOUNT_MENU"] = "1"
-            if args.account_menu == "none":
-                env["JCODE_DESKTOP_SCREENSHOT_ACCOUNT_MENU_PLAN"] = "none"
         if args.preview_state is not None:
             env["JCODE_DESKTOP_SCREENSHOT_PREVIEW_STATE"] = args.preview_state
         if args.preview_interact:
@@ -589,7 +550,7 @@ def main():
                 # while it is still visible. Other fixtures can fully settle.
                 time.sleep(0.8 if (args.beta_notice or args.beta_notice_interact) else 2)
                 # Exercise the real launch overlay, then leave other fixtures unobscured.
-                if not (args.beta_notice or args.beta_notice_interact or args.account_sign_in or args.account_sign_in_interact or args.accounts or args.sign_in_steps
+                if not (args.beta_notice or args.beta_notice_interact or args.accounts or args.sign_in_steps
                         or args.changelog or args.queue_preview):
                     subprocess.run(["xdotool", "key", "--clearmodifiers", "Escape"],
                                    env=env, cwd=root, check=True, timeout=10)
@@ -693,9 +654,6 @@ def main():
                     raise RuntimeError("App exited before capture")
                 if args.sounds_interact:
                     from sounds_acceptance import verify
-                    verify(output, env, root)
-                if args.account_sign_in_interact:
-                    from account_sign_in_acceptance import verify
                     verify(output, env, root)
                 if args.scroll_up > 0:
                     subprocess.run(["xdotool", "mousemove", str((canvas_left + width) // 2),

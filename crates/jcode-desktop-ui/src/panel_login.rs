@@ -121,7 +121,12 @@ impl Panel {
                 },
             ]
         } else {
-            client.providers()
+            // Jcode subscription login is removed in this build; keep only AI providers.
+            client
+                .providers()
+                .into_iter()
+                .filter(|provider| provider.id != "jcode")
+                .collect()
         };
         let change = cx.weak_entity();
         let cancel = change.clone();
@@ -405,7 +410,10 @@ impl Panel {
                         .find(|entry| entry.id == provider)
                         .copied()
                 } else {
-                    state.client.resolve_provider(provider)
+                    state
+                        .client
+                        .resolve_provider(provider)
+                        .filter(|entry| entry.id != "jcode")
                 }
             } {
                 self.select_login_provider(provider, cx);

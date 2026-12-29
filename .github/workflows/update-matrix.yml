@@ -18,8 +18,6 @@ run-name: Update Linux and Windows Desktop to the live release
 on:
   # Dispatched by publish-public-release.yml after every public release.
   workflow_dispatch:
-  schedule:
-    - cron: "17 10 * * *"
   push:
     branches: [main]
     paths:

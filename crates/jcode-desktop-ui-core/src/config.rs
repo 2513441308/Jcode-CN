@@ -124,8 +124,6 @@ pub enum LayoutMode {
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(default)]
 pub struct WorkspaceConfig {
-    /// The optional Jcode account welcome screen was completed or skipped.
-    pub account_sign_in_handled: bool,
     /// Selected once from session history, then fixed for Super+Enter / Super+;.
     pub pinned_working_dir: Option<String>,
     /// Default SSH target. Missing or empty means local sessions.
@@ -136,9 +134,6 @@ pub struct WorkspaceConfig {
     pub showcase_keys: bool,
     pub coaching_hints: bool,
     pub session_refresh_seconds: u64,
-    /// Show the Jcode account email in the sidebar. Off so a shared or
-    /// streamed screen never leaks it.
-    pub show_account_email: bool,
     /// Settle horizontal strip scrolling onto the nearest panel edge.
     pub snap_scroll: bool,
 }
@@ -181,7 +176,6 @@ impl Default for AppearanceConfig {
 impl Default for WorkspaceConfig {
     fn default() -> Self {
         Self {
-            account_sign_in_handled: false,
             pinned_working_dir: None,
             default_remote_host: None,
             remote_hosts: Vec::new(),
@@ -193,7 +187,6 @@ impl Default for WorkspaceConfig {
             // slower reconciliation cadence keeps external sessions fresh
             // without continuously competing with UI work.
             session_refresh_seconds: 60,
-            show_account_email: false,
             snap_scroll: true,
         }
     }
@@ -398,27 +391,6 @@ pub fn set_display(key: &str, value: &str) -> Result<DisplayConfig, String> {
 
 pub fn get() -> &'static DesktopConfig {
     CONFIG.get_or_init(load)
-}
-
-/// Read the latest choice, including changes made by another window.
-pub fn account_sign_in_handled() -> bool {
-    load().workspace.account_sign_in_handled
-}
-
-#[cfg(not(any(test, feature = "test-support")))]
-pub fn persist_account_sign_in_handled() -> std::io::Result<()> {
-    persist_value_at(
-        &path(),
-        std::env::var_os("JCODE_DESKTOP_CONFIG").is_some(),
-        "workspace",
-        "account_sign_in_handled",
-        "true",
-    )
-}
-
-#[cfg(any(test, feature = "test-support"))]
-pub fn persist_account_sign_in_handled() -> std::io::Result<()> {
-    Ok(())
 }
 
 pub fn path() -> PathBuf {
@@ -725,22 +697,6 @@ pub fn persist_sounds_enabled(_enabled: bool) -> std::io::Result<()> {
     Ok(())
 }
 
-#[cfg(not(any(test, feature = "test-support")))]
-pub fn persist_show_account_email(show: bool) -> std::io::Result<()> {
-    persist_value_at(
-        &path(),
-        std::env::var_os("JCODE_DESKTOP_CONFIG").is_some(),
-        "workspace",
-        "show_account_email",
-        if show { "true" } else { "false" },
-    )
-}
-
-#[cfg(any(test, feature = "test-support"))]
-pub fn persist_show_account_email(_show: bool) -> std::io::Result<()> {
-    Ok(())
-}
-
 fn persist_sounds_enabled_at(
     path: &std::path::Path,
     standalone: bool,
@@ -943,36 +899,6 @@ mod tests {
                 "global_devices = [42]",
             ] {
                 assert!(parse(&format!("[{prefix}]\n{invalid}\n"), standalone).is_err());
-            }
-        }
-    }
-
-    #[test]
-    fn account_sign_in_choice_survives_restart_without_changing_other_settings() {
-        assert!(!DesktopConfig::default().workspace.account_sign_in_handled);
-        for standalone in [false, true] {
-            let dir = tempfile::tempdir().unwrap();
-            let path = dir.path().join("config.toml");
-            let original = "# keep shared configuration\nmodel = 'keep-me'\n";
-            fs::write(&path, original).unwrap();
-            for _ in 0..2 {
-                persist_value_at(
-                    &path,
-                    standalone,
-                    "workspace",
-                    "account_sign_in_handled",
-                    "true",
-                )
-                .unwrap();
-                let text = fs::read_to_string(&path).unwrap();
-                assert!(text.starts_with(original));
-                assert!(
-                    parse(&text, standalone)
-                        .unwrap()
-                        .workspace
-                        .account_sign_in_handled
-                );
-                assert_eq!(text.matches("account_sign_in_handled =").count(), 1);
             }
         }
     }

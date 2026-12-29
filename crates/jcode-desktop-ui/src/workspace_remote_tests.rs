@@ -380,7 +380,6 @@ fn cloud_new_panel_connects_to_managed_cloud_without_aws(cx: &mut gpui::TestAppC
     assert!(vcx.debug_bounds("pending-cloud-label").is_some());
     assert!(vcx.debug_bounds("pending-cloud-background").is_some());
     assert!(vcx.debug_bounds("cloud-startup-checklist").is_some());
-    assert!(vcx.debug_bounds("pending-cloud-account").is_none());
     let draft = workspace.read_with(vcx, |w, cx| {
         w.slots[w.active].panel.read(cx).session_id.clone()
     });
@@ -916,7 +915,6 @@ fn cloud_startup_progress_and_failure_are_visible_in_the_composer(cx: &mut gpui:
     assert!(vcx.debug_bounds("pending-cloud-label").is_some());
     assert!(vcx.debug_bounds("pending-cloud-background").is_some());
     // Connecting: no failure actions yet.
-    assert!(vcx.debug_bounds("pending-cloud-account").is_none());
     assert!(vcx.debug_bounds("pending-session-retry").is_none());
     vcx.simulate_input("preserve my draft");
     workspace.update(vcx, |w, cx| {
@@ -933,7 +931,6 @@ fn cloud_startup_progress_and_failure_are_visible_in_the_composer(cx: &mut gpui:
     assert!(vcx.debug_bounds("pending-session-status").is_some());
     assert!(vcx.debug_bounds("pending-session-retry").is_some());
     assert!(vcx.debug_bounds("pending-session-local").is_some());
-    assert!(vcx.debug_bounds("pending-cloud-account").is_some());
     assert!(vcx.debug_bounds("cloud-startup-checklist").is_some());
     assert!(vcx.debug_bounds("machines-picker").is_none());
     assert!(vcx.debug_bounds("pending-cloud-label").is_some());
@@ -1427,7 +1424,6 @@ fn legacy_cloud_snapshot_migrates_to_managed_cloud_without_losing_prompts(
         w.update_pending_remote_status(Some(&id), "Waking your Jcode Cloud machine…", false, cx);
     });
     vcx.run_until_parked();
-    assert!(vcx.debug_bounds("pending-cloud-account").is_none());
     assert!(vcx.debug_bounds("cloud-startup-checklist").is_some());
 }
 

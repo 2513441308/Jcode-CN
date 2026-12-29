@@ -632,9 +632,10 @@ class StableGalleryTests(unittest.TestCase):
 class WorkflowContractTests(unittest.TestCase):
     def test_gallery_refresh_has_no_source_writes_or_announcement_path(self):
         text = (ROOT / '.github/workflows/discord-gallery.yml').read_text()
-        for expected in ('schedule:', 'workflow_dispatch:', 'contents: read', 'persist-credentials: false',
+        for expected in ('workflow_dispatch:', 'contents: read', 'persist-credentials: false',
                          "github.repository == '1jehuang/jcode-desktop'", 'refs/heads/main', 'refresh_discord_gallery.py'):
             self.assertIn(expected, text)
+        self.assertNotIn('schedule:', text)
         self.assertNotIn('post_discord_release.py', text)
         self.assertNotIn('contents: write', text)
 

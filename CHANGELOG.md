@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- The composer placeholder and example prompts stay in English in Simplified Chinese mode, and the separate Jcode account sign-in, sidebar account menu, and subscription commands are removed.
 - Click a node or line in a Mermaid flowchart to highlight connections, copy a label, or zoom in without leaving the conversation. Labels wrap to fit narrow panels.
 
 ### Jcode Desktop 0.9.0

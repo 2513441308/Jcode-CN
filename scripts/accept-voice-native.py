@@ -97,7 +97,7 @@ def main():
     pump = None
     (root / "desktop.toml").write_text(
         '[appearance]\nlayout_mode = "folder_tabs"\ntheme = "warm-neutral"\n'
-        '[workspace]\naccount_sign_in_handled = true\n')
+        '[workspace]\n\n')
     if args.prepare_only:
         (root / "asound.conf").write_text("# Intentionally no PCM devices.\n")
     else:

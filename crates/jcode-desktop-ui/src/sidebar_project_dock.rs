@@ -201,7 +201,6 @@ mod tests {
         let (workspace, vcx) = cx.add_window_view(|_, cx| fixture(cx));
         vcx.run_until_parked();
         let dock = vcx.debug_bounds("sidebar-project-dock").unwrap();
-        let account = vcx.debug_bounds("sidebar-account").unwrap();
         let alpha = vcx
             .debug_bounds("sidebar-project-dock-/nowhere/alpha")
             .unwrap();
@@ -219,7 +218,6 @@ mod tests {
             px(72.0)
         );
         assert!(alpha.bottom() <= beta.top() && beta.bottom() <= delta.top());
-        assert!(dock.bottom() <= account.top());
         for stage in 0..6 {
             workspace.update(vcx, |w, cx| {
                 match stage {
@@ -245,11 +243,6 @@ mod tests {
             assert_eq!(
                 vcx.debug_bounds("sidebar-project-dock").unwrap(),
                 dock,
-                "stage {stage}"
-            );
-            assert_eq!(
-                vcx.debug_bounds("sidebar-account").unwrap(),
-                account,
                 "stage {stage}"
             );
             assert_eq!(

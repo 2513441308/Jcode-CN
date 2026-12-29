@@ -263,7 +263,7 @@ def main():
             (bindir/"ssh").write_text(f'#!/bin/sh\nexec /usr/bin/ssh -F {shlex.quote(str(ssh_config))} "$@"\n')
             (bindir/"ssh").chmod(0o700)
             config = root / "desktop.toml"
-            config.write_text('[workspace]\naccount_sign_in_handled=true\ncoaching_hints=false\ndefault_remote_host="jcode-test"\nremote_hosts=["jcode-test"]\n')
+            config.write_text('[workspace]\ncoaching_hints=false\ndefault_remote_host="jcode-test"\nremote_hosts=["jcode-test"]\n')
             env["JCODE_DESKTOP_CONFIG"] = str(config)
             read_fd, write_fd = os.pipe()
             xvfb = subprocess.Popen(["Xvfb", "-displayfd", str(write_fd), "-screen", "0", "1440x1000x24", "-nolisten", "tcp"], pass_fds=(write_fd,), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)

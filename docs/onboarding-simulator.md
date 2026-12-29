@@ -6,9 +6,8 @@ opens a **separate production Desktop window with a new disposable profile**.
 The normal Desktop workspace, drafts, accounts and settings are not replaced.
 
 There is no separate onboarding mock anymore. The new process follows the normal
-startup path: the real optional Jcode account welcome and email sign-in, the beta
-notice, and the real workspace/provider account setup. Editing production
-onboarding changes the rehearsal too. The launcher selects the most recently
+startup path: the beta notice and the real workspace/provider account setup.
+Editing production onboarding changes the rehearsal too. The launcher selects the most recently
 built local Desktop executable. Build your changes, then reopen the rehearsal.
 It uses `--no-hot-reload`, not screenshot fixtures or a reconstructed UI.
 The newest installed or adjacent `jcode/target/{debug,release,selfdev}/jcode`
@@ -40,8 +39,8 @@ build, use `--binary /path/to/jcode-desktop --jcode-binary /path/to/jcode`.
   and user-initiated sign-ins remain production behavior. External programs that
   hard-code paths rather than honor these environment settings are not confined.
 
-The isolated window uses the same controls as the real app: **Escape skips the
-optional account welcome**, it does not exit a fake walkthrough. Close the window
+The isolated window uses the same controls as the real app: **Escape dismisses the
+beta notice**, it does not exit a fake walkthrough. Close the window
 to finish the rehearsal and discard its data. The ordinary Desktop remains intact.
 
 Linux with `/proc`, `pidfd` and child-subreaper support is currently required by
@@ -54,7 +53,6 @@ real home directory.
 ```sh
 python3 -m unittest discover -s scripts -p test_onboarding_desktop.py -v
 cargo test -p jcode-desktop-ui onboarding_simulator -- --nocapture
-python3 scripts/screenshot.py target/onboarding-real-review.png --onboarding-interact
 ```
 
 The Python tests check contaminated-parent environment filtering, fresh independent
@@ -64,8 +62,6 @@ shortcut/command routing, visible launcher failures, unchanged workspace state
 and safe deserialization of legacy fake-simulator snapshots.
 
 The native acceptance launches the actual production binary on private Xvfb,
-without `JCODE_DESKTOP_SCREENSHOT` or fixture account states. It checks Welcome,
-Skip, the beta notice, fresh workspace state, private runtime endpoints and
-profile cleanup. No sign-in or model submission is initiated by that test.
-The existing `--account-sign-in-interact` fixture test remains useful for bounded
-offline waiting/cancel UI coverage, but is not evidence of end-to-end real auth.
+without `JCODE_DESKTOP_SCREENSHOT` or fixture account states. It checks the beta
+notice, fresh workspace state, private runtime endpoints and profile cleanup. No
+sign-in or model submission is initiated by that test.

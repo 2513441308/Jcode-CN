@@ -48,18 +48,6 @@ pub(super) const TICK: Duration = Duration::from_nanos(33_333_334);
 
 /// The prompts one idle composer shows: personalized ones first, then the
 /// generic fallback catalog for any remaining slot. `seed` rotates both.
-/// Display copy for the placeholder: personalized prompts keep their text,
-/// while the generic fallback catalog follows the active interface language.
-pub(super) fn pick_display_prompts<S: AsRef<str>>(personal: &[S], seed: usize) -> [String; SHOWN_PROMPTS] {
-    std::array::from_fn(|step| {
-        if step < personal.len() {
-            personal[(seed + step) % personal.len()].as_ref().to_owned()
-        } else {
-            crate::i18n::tr(FALLBACK_PROMPTS[(seed + step) % FALLBACK_PROMPTS.len()]).to_owned()
-        }
-    })
-}
-
 pub(super) fn pick_prompts<S: AsRef<str>>(personal: &[S], seed: usize) -> [&str; SHOWN_PROMPTS] {
     std::array::from_fn(|step| {
         if step < personal.len() {
